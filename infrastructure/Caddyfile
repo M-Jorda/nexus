@@ -1,0 +1,20 @@
+# Caddy automatically requests and renews a Let's Encrypt certificate for
+# this domain the first time it starts — no certbot, no manual renewal cron.
+# Replace {$NEXUS_DOMAIN} in .env with your actual domain/subdomain (a
+# DuckDNS or Cloudflare subdomain works fine; see the migration runbook).
+{$NEXUS_DOMAIN} {
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+
+	# The phone's reachability probe (offline/network-monitor.ts) GETs
+	# <server>/health — answered by the API itself, so a down API reads as down
+	# instead of getting the catch-all 200 below.
+	handle /health {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		respond "NEXUS" 200
+	}
+}

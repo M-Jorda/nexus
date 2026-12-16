@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NEXUS — récapitulatif de séance, trois directions</title>
+<style>
+  body { margin: 0; padding: 24px; background: #0b0c0f; color: #F3EDE4; font-family: Roboto, system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 32px; font-variant-numeric: tabular-nums }
+  figure { margin: 0; width: 390px } figcaption { padding: 0 0 10px; font-size: 15px; line-height: 1.4 } figcaption span { color: #A89F94; font-size: 13px }
+  .phone { width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #15181D; border: 1px solid #2F3540; border-radius: 24px; overflow: hidden }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 6px } .top h1 { margin: 0; font-size: 20px } .top small { display: block; color: #A89F94; font-size: 13px; font-weight: 400 }
+  .link { color: #FF6B1A; font-weight: 700; font-size: 14px }
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 12px }
+  .card { background: #1C2027; border-radius: 14px; padding: 12px }
+  .label { color: #A89F94; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px }
+  .muted { color: #A89F94 } .up { color: #6BBF7A } .down { color: #F5C04A } .small { font-size: 12px } .accent { color: #FF6B1A }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+  .grid { display: grid; gap: 8px } .two { grid-template-columns: 1fr 1fr } .four { grid-template-columns: repeat(4, 1fr) }
+  .tile { background: #1C2027; border-radius: 12px; padding: 10px 8px; text-align: center } .tile b { display: block; font-size: 20px } .tile span { font-size: 11px; color: #A89F94 } .tile em { display: block; font-style: normal; font-size: 12px }
+  .record { border: 1px solid #F5C04A; background: #262319; border-radius: 14px; padding: 12px }
+  .line { min-height: 40px; border-bottom: 1px solid #2F3540; font-size: 14px } .line:last-child { border-bottom: 0 }
+  .button { min-height: 50px; border-radius: 12px; background: #FF6B1A; color: #121316; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 12px 12px }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #262B33; border-radius: 10px; padding: 3px; margin: 0 12px; font-size: 14px; text-align: center }
+  .tabs div { padding: 9px 0; border-radius: 8px; color: #A89F94 } .tabs .on { background: #15181D; color: #F3EDE4; font-weight: 700 }
+  .bar { height: 8px; border-radius: 4px; background: #FF6B1A } .bar.old { background: #4A505C; margin-bottom: 3px }
+  .body-map { width: 74px; flex-shrink: 0 }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="man" viewBox="0 0 60 100">
+    <g fill="#3A404B"><circle cx="30" cy="9" r="7"/><rect x="20" y="18" width="20" height="34" rx="7"/><rect x="9" y="20" width="9" height="32" rx="4"/><rect x="42" y="20" width="9" height="32" rx="4"/><rect x="20" y="54" width="9" height="42" rx="4"/><rect x="31" y="54" width="9" height="42" rx="4"/></g>
+    <g fill="#FF6B1A"><rect x="21" y="20" width="18" height="10" rx="4"/><rect x="9" y="20" width="9" height="12" rx="4"/><rect x="42" y="20" width="9" height="12" rx="4"/></g>
+    <g fill="#FF6B1A" opacity=".5"><rect x="9" y="33" width="9" height="11" rx="4"/><rect x="42" y="33" width="9" height="11" rx="4"/></g>
+  </symbol>
+</svg>
+
+<!-- A -->
+<figure>
+  <figcaption><b>A · Une page, tout d'un coup d'œil</b><br><span>Records en tête, quatre chiffres comparés, muscles et coach côte à côte, un exercice par ligne. Presque pas de défilement.</span></figcaption>
+  <div class="phone">
+    <div class="top"><h1>Haut du corps<small>mar. 8 déc. · 18:12 – 19:04</small></h1><span class="link">Modifier</span></div>
+    <div class="body">
+      <div class="record"><div class="row"><b>🏆 2 records</b><span class="muted small">vs 1 déc.</span></div><div class="small">Tractions : +5 kg × 8 &nbsp;·&nbsp; Dips : 12 reps</div></div>
+      <div class="grid four">
+        <div class="tile"><b>52</b><span>min</span><em class="muted">−3</em></div>
+        <div class="tile"><b>4,8</b><span>tonnes</span><em class="up">▲ 6 %</em></div>
+        <div class="tile"><b>17</b><span>séries</span><em class="up">▲ 1</em></div>
+        <div class="tile"><b>310</b><span>kcal</span><em class="muted">FC 121</em></div>
+      </div>
+      <div class="card row" style="align-items:flex-start">
+        <svg class="body-map" height="118"><use href="#man"/></svg>
+        <div style="flex:1"><div class="label">COACH</div><div style="font-size:14px;line-height:1.4">Bon équilibre poussée / tirage. La prochaine fois, ajoute une série d'arrière d'épaules.</div><div class="small accent" style="margin-top:6px">Lire la suite ›</div></div>
+      </div>
+      <div class="card" style="padding:4px 12px">
+        <div class="row line"><span>Échauffement</span><span class="muted small">4 exos ✓ ›</span></div>
+        <div class="row line"><span>Tractions pronation</span><span><span class="small muted">4 × 8 · 5 kg</span> <b class="up">▲</b></span></div>
+        <div class="row line"><span>Dips lestés</span><span><span class="small muted">4 × 10</span> <b class="up">▲</b></span></div>
+        <div class="row line"><span>Superset bras · 3 tours</span><span><span class="small muted">curl, élév., triceps</span> <b class="muted">=</b></span></div>
+        <div class="row line"><span>Gainage</span><span><span class="small muted">3 × 0:45</span> <b class="down">▼</b></span></div>
+      </div>
+      <div class="card row small"><span class="muted">Effort 7/10 · courbatures non notées</span><span class="accent">Ajouter ›</span></div>
+    </div>
+    <div class="button">Fermer</div>
+  </div>
+</figure>
+
+<!-- B -->
+<figure>
+  <figcaption><b>B · Trois onglets</b><br><span>Les chiffres restent en haut ; le reste est rangé en Bilan, Séries et Coach. Chaque écran est très aéré.</span></figcaption>
+  <div class="phone">
+    <div class="top"><h1>Haut du corps<small>mar. 8 déc. · 52 min</small></h1><span class="link">Modifier</span></div>
+    <div class="body" style="flex:0">
+      <div class="grid two">
+        <div class="tile"><span>VOLUME</span><b style="font-size:28px">4,8 t</b><em class="up">▲ 6 % vs 1 déc.</em></div>
+        <div class="tile"><span>SÉRIES</span><b style="font-size:28px">17</b><em class="up">▲ 1</em></div>
+        <div class="tile"><span>CALORIES</span><b style="font-size:28px">310</b><em class="muted">en plus du repos</em></div>
+        <div class="tile"><span>CŒUR</span><b style="font-size:28px">121</b><em class="muted">max 158 bpm</em></div>
+      </div>
+    </div>
+    <div class="tabs"><div class="on">Bilan</div><div>Séries</div><div>Coach</div></div>
+    <div class="body">
+      <div class="record"><div class="label" style="color:#F5C04A">2 RECORDS</div><div class="row line"><span>Tractions pronation</span><b>+5 kg × 8</b></div><div class="row line"><span>Dips lestés</span><b>12 reps</b></div></div>
+      <div class="card"><div class="label">MUSCLES TRAVAILLÉS</div><div class="row"><svg class="body-map" height="150"><use href="#man"/></svg><div style="flex:1;font-size:14px"><div class="row line"><span>Dorsaux</span><b>8 séries</b></div><div class="row line"><span>Pectoraux</span><b>6 séries</b></div><div class="row line"><span>Épaules</span><b>5 séries</b></div><div class="row line"><span>Bras</span><b>4 séries</b></div></div></div></div>
+      <div class="card row small"><span class="muted">Effort 7/10</span><span class="accent">Note, courbatures ›</span></div>
+    </div>
+    <div class="button">Fermer</div>
+  </div>
+</figure>
+
+<!-- C -->
+<figure>
+  <figcaption><b>C · Le verdict d'abord</b><br><span>Une phrase dit si c'était mieux, puis chaque exercice comparé en barres à la dernière fois. Le reste est replié.</span></figcaption>
+  <div class="phone">
+    <div class="top"><h1>Haut du corps<small>mar. 8 déc.</small></h1><span class="link">Modifier</span></div>
+    <div class="body">
+      <div style="padding:4px"><div style="font-size:30px;font-weight:800;line-height:1.15">Mieux que<br>mardi dernier <span class="up">▲ 6 %</span></div><div class="muted" style="margin-top:8px;font-size:14px">52 min · 4,8 t · 17 séries · 310 kcal · FC 121</div></div>
+      <div class="card"><div class="row label"><span>FACE AU 1 DÉC.</span><span>gris : avant · orange : aujourd'hui</span></div>
+        <div style="margin:10px 0"><div class="row small"><span>🏆 Tractions pronation</span><b class="up">+9 %</b></div><div class="bar old" style="width:82%"></div><div class="bar" style="width:90%"></div></div>
+        <div style="margin:10px 0"><div class="row small"><span>🏆 Dips lestés</span><b class="up">+8 %</b></div><div class="bar old" style="width:70%"></div><div class="bar" style="width:76%"></div></div>
+        <div style="margin:10px 0"><div class="row small"><span>Superset bras</span><b class="muted">=</b></div><div class="bar old" style="width:52%"></div><div class="bar" style="width:52%"></div></div>
+        <div style="margin:10px 0"><div class="row small"><span>Gainage</span><b class="down">−7 %</b></div><div class="bar old" style="width:45%"></div><div class="bar" style="width:42%"></div></div>
+      </div>
+      <div class="card" style="padding:4px 12px">
+        <div class="row line" style="min-height:48px"><span>Coach · ajoute de l'arrière d'épaules</span><span class="muted">▾</span></div>
+        <div class="row line" style="min-height:48px"><span>Muscles · dos, pectoraux, épaules</span><span class="muted">▾</span></div>
+        <div class="row line" style="min-height:48px"><span>Toutes les séries</span><span class="muted">▾</span></div>
+        <div class="row line" style="min-height:48px"><span>Ressenti · effort 7/10</span><span class="muted">▾</span></div>
+      </div>
+    </div>
+    <div class="button">Fermer</div>
+  </div>
+</figure>
+
+</body>
+</html>

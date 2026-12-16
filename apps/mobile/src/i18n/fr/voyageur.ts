@@ -1,0 +1,291 @@
+// Rule: every function here declares `: string` (see common.ts).
+// Story 31.1 — le voyageur: XP, niveaux, anneaux.
+export const voyageur = {
+  title: 'Le voyageur',
+  card: 'Voyageur',
+  open: 'Ouvrir le voyageur',
+  level: (level: number): string => `Niveau ${level}`,
+  toNext: (left: number, next: number): string => `${left} XP avant le niveau ${next}`,
+  total: (xp: number): string => `${xp} XP au total`,
+  todayXp: (xp: number): string => `+${xp} XP aujourd’hui`,
+  noneToday: 'Pas encore de gain aujourd’hui',
+  levelUp: (level: number): string => `Niveau ${level} atteint.`,
+  rings: { terre: 'Terre', eau: 'Eau', feu: 'Feu', vent: 'Vent', vide: 'Vide' },
+  titles: {
+    terre: 'Gardien de la Terre',
+    eau: 'Veilleur de l’Eau',
+    feu: 'Forgeron du Feu',
+    vent: 'Moine du Vent',
+    vide: 'Ermite du Vide',
+    neutral: 'Voyageur',
+  },
+  ringsTitle: 'Les cinq anneaux',
+  ringLine: (ring: string, level: number, into: number, needed: number): string =>
+    `${ring} · niveau ${level} · ${into}/${needed}`,
+  recent: 'Derniers gains',
+  empty: 'Rien encore : une séance finie, une habitude cochée ou une leçon lue donne de l’XP.',
+  heritage: (xp: number, count: number): string => `Héritage · +${xp} XP · ${count} actions d’avant le voyage`,
+  proofs: { declared: 'déclarée', backed: 'justifiée', measured: 'mesurée' },
+  sources: {
+    workout: 'Séance',
+    habit: 'Habitude',
+    lesson: 'Leçon',
+    quiz: 'Quiz',
+    examen: 'Examen du soir',
+    battle_step: 'Étape de projet',
+    battle_won: 'Projet gagné',
+    meal: 'Repas',
+    weigh_in: 'Pesée',
+    steps: 'Objectif de pas',
+    record: 'Record',
+    note: 'Note',
+    dream: 'Rêve',
+    journal: 'Journal',
+    person: 'Personne rencontrée',
+    source: 'Source rencontrée',
+    retreat: 'Retraite du mois',
+    quest: 'Bonus de quête',
+    yesterday: 'Mieux qu’hier',
+  },
+  gain: (xp: number, source: string, ring: string, proof: string): string => `+${xp} · ${source} · ${ring} · ${proof}`,
+  recapLine: (xp: number, ring: string): string => `+${xp} XP · ${ring}`,
+  rulesLink: 'Comment gagner de l’XP',
+  rules: {
+    title: 'Comment gagner de l’XP',
+    intro:
+      'Chaque action compte une fois. Ce qui est prouvé compte plus : déclarée ×1 (cochée ou écrite à la main), justifiée ×1,5 (une photo jointe), mesurée ×2 (la montre, les pas). Un plafond par anneau et par jour évite de forcer.',
+    health:
+      'La santé d’abord : manger moins, perdre ou prendre du poids, s’entraîner malgré la fatigue ne donnent rien de plus. Une pesée rapporte la même chose quel que soit le chiffre.',
+    base: (xp: number): string => `${xp} XP`,
+    tier: (proof: string, xp: number): string => `${proof} ${xp}`,
+    limit: {
+      day: (max: number): string => `${max} par jour au plus`,
+      session: (max: number): string => `${max} par séance au plus`,
+    },
+    cap: (xp: number): string => `Plafond : ${xp} XP par anneau et par jour.`,
+    quizNote: (percent: number): string => `À partir de ${percent} % de bonnes réponses.`,
+    notes: {
+      workout:
+        'Terminée, avec au moins une série faite hors échauffement et étirements. Mesurée si la montre ou le pouls y sont liés.',
+      meal: 'Justifiée quand l’IA l’a estimé depuis une photo.',
+      weigh_in: 'Justifiée avec une photo de la pesée.',
+      steps: 'Le nombre de pas du jour atteint ton objectif, lu dans ce que le téléphone a déjà enregistré.',
+      record: 'Un bonus par exercice qui bat son record dans la séance, pas par série.',
+      retreat: 'Une fois, le jour où elle arrive.',
+      source: 'La première fiche d’une source (livre, vidéo, école).',
+    },
+  },
+  gainBonus: (xp: number, source: string, ring: string, proof: string, pct: number): string =>
+    `+${xp} · ${source} · ${ring} · ${proof} · série +${pct} %`,
+  streak: {
+    title: 'Série',
+    days: (n: number): string => (n === 1 ? '1 jour de suite' : `${n} jours de suite`),
+    none: (minXp: number): string => `Pas de série en cours : un jour compte dès ${minXp} XP.`,
+    bonus: (pct: number): string => `Bonus de série +${pct} %`,
+    bonusToday: (pct: number): string => `Tes gains du jour : +${pct} %`,
+    broken: (n: number): string => `série brisée : ${n} ${n > 1 ? 'jours' : 'jour'}`,
+    resting: 'Repos en cours : la série est gelée.',
+    tile: (n: number): string => (n === 1 ? 'Série : 1 jour' : `Série : ${n} jours`),
+    tileBroken: (n: number): string => `Série brisée : ${n} ${n > 1 ? 'jours' : 'jour'}`,
+  },
+  rebirth: {
+    title: 'Renaissance',
+    help: (length: number, actions: number, rings: number): string =>
+      `Reprends ta série de ${length} jours : ${actions} actions de ${rings} anneaux différents avant la fin de la fenêtre. Le jour manqué ne compte pas.`,
+    progress: (actions: number, need: number, rings: number): string =>
+      `${actions}/${need} actions · ${rings} ${rings > 1 ? 'anneaux' : 'anneau'}`,
+    cooldown: (date: string): string => `Renaissance possible à partir du ${date}.`,
+    take: 'Renaître',
+    taken: 'Série reprise.',
+  },
+  rest: {
+    title: 'Repos',
+    note: 'Maladie, voyage : la série est gelée, rien n’est perdu.',
+    quota: (left: number, limit: number): string =>
+      left === 0
+        ? `Plus de repos ce mois-ci (${limit} jours) : la règle normale s’applique.`
+        : `Il reste ${left} ${left > 1 ? 'jours' : 'jour'} de repos ce mois-ci, sur ${limit}.`,
+    start: (n: number): string => (n === 1 ? 'Repos 1 jour' : `Repos ${n} jours`),
+    active: (left: number): string =>
+      left <= 1 ? 'Repos en cours, jusqu’à ce soir.' : `Repos en cours, encore ${left} jours avec aujourd’hui.`,
+    end: 'Terminer le repos',
+    exhausted: 'Aucun jour de repos disponible : le quota du mois est épuisé.',
+  },
+  regularity: {
+    title: 'Régularité par semaine',
+    line: (ring: string, active: number, weeks: number): string =>
+      `${ring} · ${active} ${active > 1 ? 'jours actifs' : 'jour actif'} cette semaine · ${weeks} ${weeks > 1 ? 'semaines régulières' : 'semaine régulière'} de suite`,
+  },
+  streakRules: {
+    title: 'La série',
+    day: (minXp: number): string => `Un jour compte dès ${minXp} XP gagnés.`,
+    bonus: (perDay: number, max: number): string =>
+      `Bonus : +${perDay} % d’XP par jour de série, jusqu’à +${max} %. Il s’applique avant le plafond du jour, et reste inscrit dans le gain.`,
+    broken: (days: number): string => `Un jour manqué brise la série ; sa longueur reste affichée ${days} jours.`,
+    rebirth: (hours: number, actions: number, rings: number, cooldown: number): string =>
+      `Renaissance : dans les ${hours} h après la rupture, ${actions} actions d’au moins ${rings} anneaux différents rendent la longueur d’avant (le jour manqué ne compte pas). Une fois tous les ${cooldown} jours au plus.`,
+    rest: (days: number): string =>
+      `Repos : jusqu’à ${days} jours par mois, que tu lances toi-même (maladie, voyage). La série est gelée, le bonus ne grandit pas, rien n’est perdu. Au-delà, la règle normale s’applique.`,
+    planned: 'Un jour de repos prévu par ton programme d’entraînement ne brise jamais la série et n’use pas le Repos.',
+    regular: (days: number): string => `Une semaine est régulière dès ${days} jours actifs dans un anneau.`,
+    noVolume: 'Aucun bonus pour le volume : la santé d’abord.',
+  },
+  quest: {
+    title: 'La quête de la semaine',
+    intro: 'Trois buts tirés de ta vraie semaine. Tu acceptes ceux que tu veux, ou aucun : rien n’est imposé.',
+    goal: {
+      sessions: (n: number): string => (n === 1 ? '1 séance' : `${n} séances`),
+      lessons: (n: number): string => (n === 1 ? '1 leçon' : `${n} leçons`),
+      habit: (n: number, days: string): string => `${days} : cochée ${n === 1 ? '1 jour' : `${n} jours`}`,
+    },
+    habitFallback: 'Une habitude',
+    progress: (done: number, target: number): string => `${done}/${target}`,
+    accept: 'Accepter',
+    acceptAll: 'Tout accepter',
+    ignore: 'Ignorer cette semaine',
+    open: (bonus: number): string => `Chaque but atteint rapporte +${bonus} XP à la fin de la semaine.`,
+    pending: 'Rien d’autre à faire : la quête se règle mardi matin.',
+    none: 'Pas de proposition pour cette semaine : rien de prévu à t’imposer.',
+    ignored: 'Quête ignorée cette semaine.',
+    focusOriented: (ring: string): string => `Propositions orientées vers ton intention : ${ring}.`,
+    focusNoGoal: (ring: string): string =>
+      `Ton intention (${ring}) n’a pas de but de quête : les propositions restent celles de ta semaine.`,
+    focusNothing: (ring: string): string => `Ton intention (${ring}) : rien à proposer de ce côté cette semaine.`,
+    success: (xp: number): string => `Quête réussie · +${xp} XP bonus`,
+    partial: (xp: number): string => `Quête partielle · +${xp} XP bonus · rien n’est perdu`,
+    missed: 'Quête manquée — rien n’est perdu',
+    last: (date: string): string => `Semaine du ${date}`,
+    tileOpen: (reached: number, total: number): string => `Quête de la semaine : ${reached}/${total}`,
+    boss: {
+      title: 'Le boss',
+      health: (pct: number): string => `Vie du boss : ${pct} %`,
+      daysLeft: (n: number): string =>
+        n === 0 ? 'Fin du duel aujourd’hui' : n < 0 ? 'Duel terminé' : `Il reste ${n} ${n > 1 ? 'jours' : 'jour'}`,
+      won: 'Boss vaincu',
+      reward: (text: string): string => `Ta récompense : ${text}`,
+      goalName: {
+        sessions: (n: number): string => `Le mur des ${n} séances`,
+        lessons: (n: number): string => `La pile de ${n} leçons`,
+        habit: (n: number): string => `Les ${n} jours de l’habitude`,
+      },
+      note: 'Il n’ajoute pas d’XP : un projet gagné rapporte déjà le sien.',
+    },
+  },
+  yesterdayRules: {
+    title: 'Toi d’hier',
+    body: (bonus: number, min: number): string =>
+      `Ta seule rivale est toi d’hier, sur toute l’appli. Faire mieux qu’hier (effort comparé hors bonus : quête, série, ce bonus) rapporte +${bonus} XP, une fois par jour, hors plafond. Hier doit avoir compté au moins ${min} XP.`,
+    free: 'Rien n’est jamais retiré : faire moins qu’hier est neutre. Un jour de Repos, hier ou aujourd’hui, ou rien hier à comparer : pas de comparaison.',
+  },
+  yesterday: {
+    line: (yesterday: number, today: number): string =>
+      `Effort d’hier : ${yesterday} · d’aujourd’hui : ${today} (hors bonus)`,
+    ahead: (bonus: number): string => `Mieux qu’hier · +${bonus} XP`,
+    toBeat: (xp: number): string => `Encore ${xp} XP pour dépasser hier`,
+  },
+  questRules: {
+    title: 'La quête de la semaine',
+    goals: (max: number, weeks: number, growth: number): string =>
+      `Jusqu’à ${max} buts tirés de ta semaine (séances prévues, leçons, une habitude), d’après ton rythme des ${weeks} dernières semaines : jamais plus de +${growth} % ni plus que ce que ton planning permet.`,
+    bonus: (per: number, max: number): string =>
+      `Chaque but atteint donne +${per} XP, en une fois après la semaine (jusqu’à +${max} XP). Ce bonus n’entre pas dans le plafond du jour.`,
+    free: 'Rien n’est perdu : un but manqué ne coûte rien, un jour de repos ne fait jamais échouer. Aucun but sur le volume, le poids ou les calories.',
+  },
+  tileLabel: 'Voyageur',
+  adventure: {
+    title: 'La carte',
+    intro:
+      'Les régions s’ouvrent avec ton niveau, parfois une série ou un duel gagné. Rien ne se perd : une région atteinte reste atteinte.',
+    here: (name: string): string => `Tu es à ${name}.`,
+    reached: 'Atteinte',
+    next: 'Prochaine',
+    locked: 'À découvrir',
+    asks: (parts: string): string => `Demande : ${parts}`,
+    level: (n: number): string => `niveau ${n}`,
+    streak: (n: number): string => `${n} jours de suite`,
+    battles: (n: number): string => (n === 1 ? '1 duel gagné' : `${n} duels gagnés`),
+    missingLine: (parts: string): string => `Il te manque : ${parts}`,
+    missingLevel: (n: number): string => (n === 1 ? '1 niveau' : `${n} niveaux`),
+    missingStreak: (n: number): string => (n === 1 ? '1 jour de série' : `${n} jours de série`),
+    missingBattles: (n: number): string => (n === 1 ? '1 duel' : `${n} duels`),
+    regionReached: (name: string): string => `Région atteinte : ${name}.`,
+    regions: {
+      seuil: { name: 'Le Seuil', description: 'Le début du chemin : une porte basse, un premier pas.' },
+      plaine: {
+        name: 'La Plaine des Premiers Pas',
+        description: 'Un terrain large et plat où l’on apprend son souffle.',
+      },
+      lisiere: {
+        name: 'La Lisière',
+        description: 'Les premiers arbres : la route se resserre, la régularité s’installe.',
+      },
+      collines: { name: 'Les Collines du Vent', description: 'On y voit plus loin. Le vent porte ce qu’on a semé.' },
+      gue: { name: 'Le Gué des Deux Rives', description: 'Une rivière à traverser, et un premier duel à avoir gagné.' },
+      plateaux: { name: 'Les Hauts Plateaux', description: 'L’air est rare, le pas est sûr : trois semaines tenues.' },
+      citadelle: {
+        name: 'La Citadelle de Pierre',
+        description: 'Des murs bâtis jour après jour, gardés par deux duels gagnés.',
+      },
+      sommet: { name: 'Le Sommet Calme', description: 'Là-haut, rien à prouver : un mois de présence suffit.' },
+    },
+    chapters: {
+      title: 'Le journal des chapitres',
+      empty: 'Le premier chapitre s’écrit le dimanche soir, à partir de ta vraie semaine.',
+      week: (date: string): string => `Semaine du ${date}`,
+      origin: { gemini: 'écrit par Gemini', template: 'écrit sans IA' },
+      read: 'Lire',
+      fold: 'Replier',
+      note: 'Le chapitre ne raconte que ce qui s’est passé, et n’ajoute pas d’XP.',
+    },
+  },
+  refuge: {
+    title: 'Le refuge',
+    intro:
+      'Un bâtiment par anneau : son niveau suit celui de l’anneau. Rien ne se détruit, un bâtiment ne recule jamais.',
+    level: (n: number): string => `niveau ${n}`,
+    next: (name: string, level: number): string => `Prochaine étape : ${name} (niveau ${level})`,
+    last: 'Étape finale atteinte.',
+    relics: 'Les reliques',
+    relicsEmpty: 'La première relique vient avec le premier pas.',
+    relicsCount: (n: number, total: number): string => `${n} sur ${total}`,
+    relicsNote: 'Une relique, une fois gagnée, reste : elle ne se perd jamais et ne donne pas d’XP.',
+    since: (date: string): string => `depuis le ${date}`,
+  },
+  equipment: {
+    title: 'Équipement',
+    intro:
+      'Cinq emplacements, un par anneau. Chaque objet vient d’un jalon précis, jamais du hasard ; il est à toi pour toujours, et tu peux en changer quand tu veux.',
+    slots: { weapon: 'Arme', shield: 'Bouclier', grimoire: 'Grimoire', cloak: 'Cape', amulet: 'Amulette' },
+    rarity: { common: 'commun', rare: 'rare', epic: 'épique', legendary: 'légendaire' },
+    empty: 'Rien de porté',
+    sharp: (level: number, max: number): string => `affûtage ${level}/${max}`,
+    sharpNext: (weeks: number): string =>
+      `encore ${weeks} semaine${weeks > 1 ? 's' : ''} régulière${weeks > 1 ? 's' : ''} pour le niveau suivant`,
+    sharpNote:
+      'Un objet porté s’affûte quand tu es régulier dans son anneau (3 jours actifs par semaine, un jour de Repos compte).',
+    wear: 'Porter',
+    takeOff: 'Retirer',
+    worn: 'porté',
+    itemTitle: (text: string): string => `Titre : ${text}`,
+    effect: {
+      rest_plus_one: 'Effet : un jour de Repos de plus par mois.',
+      rebirth_ten: 'Effet : Renaissance tous les 10 jours au lieu de 14.',
+      map_one_earlier: 'Effet : une région de la carte s’ouvre un niveau plus tôt.',
+    },
+    gained: (name: string): string => `Objet gagné : ${name}`,
+    owned: (n: number, total: number): string => `Possédés · ${n} sur ${total}`,
+    ownedEmpty: 'Le premier objet vient avec un premier jalon.',
+    locked: 'À gagner',
+    earnsBy: (text: string): string => `Se gagne ainsi : ${text}`,
+    trophyNote: 'Chaque duel gagné donne aussi un trophée à son nom, avec ta récompense.',
+    intention: {
+      title: 'Intention de la semaine',
+      none: 'Aucun objet mis en avant. C’est facultatif.',
+      current: (name: string): string => `Cette semaine : ${name}`,
+      pick: 'Mettre en avant',
+      clear: 'Ne rien mettre en avant',
+      note: 'L’objet mis en avant est cité dans le chapitre de la semaine et oriente les buts proposés de la quête.',
+    },
+    note: 'Aucun objet ne donne d’XP : il change l’histoire, un petit confort ou un titre.',
+  },
+};

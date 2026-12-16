@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+*.local
+.expo/
+*.tsbuildinfo
+coverage/
+.turbo/
+
+# Local backups (infrastructure/scripts/backup.sh) and API uploads — personal data, never committed
+backups/
+apps/api/uploads/
+
+# Mel, 2026-10-12: the files passed through NEXUS, kept on the PC (never in git).
+/fichiers/

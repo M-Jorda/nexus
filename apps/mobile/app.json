@@ -1,0 +1,198 @@
+{
+  "expo": {
+    "name": "NEXUS",
+    "slug": "mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "nexus",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.nexus.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_CONTACTS",
+        "android.permission.READ_CALENDAR",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_TOTAL_CALORIES_BURNED",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_ELEVATION_GAINED",
+        "android.permission.health.READ_OXYGEN_SATURATION",
+        "android.permission.health.READ_EXERCISE_ROUTES",
+        "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.READ_LEAN_BODY_MASS",
+        "android.permission.health.READ_BONE_MASS",
+        "android.permission.health.READ_BODY_WATER_MASS",
+        "android.permission.health.READ_BASAL_METABOLIC_RATE",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": ["text/*", "image/*", "application/pdf"],
+          "disableIOS": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#15181D",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#15181D"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "NEXUS a besoin d'accéder à la caméra pour scanner les codes-barres des aliments."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NEXUS a besoin de tes photos pour ajouter une photo de suivi à une pesée.",
+          "cameraPermission": "NEXUS a besoin de la caméra pour prendre une photo de suivi avec ta pesée ou d'un plat."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "NEXUS a besoin du micro pour tes dictées.",
+          "enableBackgroundRecording": true
+        }
+      ],
+      "expo-dev-client",
+      "expo-secure-store",
+      "expo-asset",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true,
+            "minSdkVersion": 26,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildArchs": ["arm64-v8a"]
+          }
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "CaptureWidget",
+              "label": "Dicter une note",
+              "description": "Dicter une note en un appui, sans ouvrir l'application.",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "CalendarWidget",
+              "label": "Calendrier",
+              "description": "Le mois en un coup d'œil ; touche un jour pour l'ouvrir.",
+              "minWidth": "250dp",
+              "minHeight": "250dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 5,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "NutritionWidget",
+              "label": "Calories du jour",
+              "description": "Calories mangées et restantes, dépense, pas et macros du jour.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 5,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "UpcomingWidget",
+              "label": "7 prochains jours",
+              "description": "Aujourd’hui et les 6 jours suivants, une ligne par jour ; les séances en pastilles.",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      "react-native-health-connect",
+      "./plugins/with-watch-app-queries",
+      "expo-system-ui",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#FF6B1A"
+        }
+      ],
+      "./plugins/with-dictation-shortcuts",
+      "expo-background-task",
+      "./plugins/with-dev-variant",
+      "./plugins/with-alpha-variant",
+      "./plugins/with-release-signing",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "NEXUS enregistre tes dictées.",
+          "speechRecognitionPermission": "NEXUS transcrit tes dictées quand le PC est loin.",
+          "androidSpeechServicePackages": [
+            "com.google.android.as",
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-video"
+    ],
+    "extra": {
+      "router": {}
+    }
+  }
+}

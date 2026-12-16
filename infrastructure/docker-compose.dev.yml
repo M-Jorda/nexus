@@ -1,0 +1,16 @@
+version: '3.9'
+
+# Development overrides — hot reload via volume mounts
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    volumes:
+      - ../apps/api/src:/app/apps/api/src:ro
+      - ../packages/types/src:/app/packages/types/src:ro
+    environment:
+      NODE_ENV: development

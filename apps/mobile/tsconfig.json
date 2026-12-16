@@ -1,0 +1,16 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    // WatermelonDB's @field/@date/@json/@readonly decorators (src/offline/models/)
+    // are written for the legacy decorator proposal — babel-preset-expo already
+    // transforms them that way by default (lazyDecoratorsPlugin, `{ legacy: true }`),
+    // this just makes tsc's type-checking agree with what actually runs.
+    "experimentalDecorators": true,
+    "paths": {
+      "@nexus/types": ["../../packages/types/src/index.ts"]
+    }
+  },
+  // The web demo's export (pnpm demo:web): built JavaScript, not source.
+  "exclude": ["node_modules", "dist-demo"]
+}

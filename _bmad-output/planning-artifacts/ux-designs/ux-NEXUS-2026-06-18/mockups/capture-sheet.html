@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS — Capture Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --surface-base: #F2F2F7; --surface-raised: #FFFFFF; --surface-overlay: #FAFAFA;
+    --ink-primary: #111111; --ink-secondary: #6E6E73; --ink-disabled: #AEAEB2;
+    --border-hairline: #E5E5EA; --accent: #4F7FFA; --accent-fg: #FFFFFF;
+    --cat-notes: #4F7FFA; --cat-dreams: #A855F7; --cat-habits: #22C55E;
+    --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-full:9999px;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-float: 0 -8px 32px rgba(0,0,0,0.12);
+  }
+  body {
+    background: #E0E0E5;
+    font-family: 'Inter', system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 32px 16px; gap: 32px; flex-wrap: wrap;
+  }
+  .label { text-align:center; font-size:13px; color:#666; margin-bottom:8px; }
+  .phone {
+    width: 390px; border-radius: 44px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  /* Blurred background screen */
+  .bg-screen {
+    background: var(--surface-base);
+    height: 200px;
+    padding: 14px 24px 0;
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .bg-status { display:flex; justify-content:space-between; padding-bottom:8px; }
+  .bg-status .time { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .bg-header { font-size:28px; font-weight:700; color:var(--ink-primary); letter-spacing:-0.02em; padding:4px 0 12px; }
+  .bg-card {
+    background:var(--surface-raised); border-radius:var(--r-xl);
+    padding:14px; box-shadow:var(--shadow-card); opacity:0.5;
+  }
+  .bg-card-line { height:10px; background:var(--border-hairline); border-radius:var(--r-full); margin-bottom:8px; }
+  .bg-card-line:last-child { width:60%; margin:0; }
+
+  /* Overlay */
+  .overlay {
+    background: rgba(0,0,0,0.4);
+    height: 40px;
+  }
+
+  /* Bottom sheet */
+  .sheet {
+    background: var(--surface-raised);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: var(--shadow-float);
+    min-height: 520px;
+    padding-bottom: 0;
+  }
+  .sheet-handle {
+    display: flex; justify-content: center; padding: 12px 0 4px;
+  }
+  .handle-bar {
+    width: 36px; height: 4px; border-radius: var(--r-full);
+    background: var(--border-hairline);
+  }
+
+  /* Mode toggle */
+  .mode-toggle {
+    display: flex;
+    background: var(--surface-base);
+    border-radius: var(--r-full);
+    padding: 3px;
+    margin: 8px 16px 16px;
+  }
+  .mode-btn {
+    flex: 1; padding: 7px; border-radius: var(--r-full);
+    text-align: center; font-size: 14px; font-weight: 500;
+    color: var(--ink-secondary); cursor: pointer; transition: all .15s;
+  }
+  .mode-btn.active {
+    background: var(--surface-raised);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Text area */
+  .capture-area {
+    margin: 0 16px;
+    background: var(--surface-base);
+    border-radius: var(--r-md);
+    padding: 14px;
+    min-height: 120px;
+    position: relative;
+  }
+  .capture-placeholder {
+    font-size: 16px; color: var(--ink-disabled); line-height: 1.5;
+  }
+  .capture-cursor {
+    display: inline-block; width: 2px; height: 18px;
+    background: var(--accent); vertical-align: text-bottom;
+    animation: blink 1s step-end infinite; margin-left: 1px;
+  }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+  /* Tag row */
+  .tag-section {
+    padding: 12px 16px;
+  }
+  .tag-label { font-size: 12px; color: var(--ink-secondary); margin-bottom: 8px; }
+  .tags-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag-chip {
+    padding: 5px 12px; border-radius: var(--r-full);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: 1.5px solid transparent;
+  }
+  .tag-chip.selected {
+    border-color: var(--cat-notes);
+    background: rgba(79,127,250,0.1);
+    color: var(--cat-notes);
+  }
+  .tag-chip.unselected {
+    background: var(--surface-base);
+    color: var(--ink-secondary);
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border-hairline); margin: 0 16px; }
+
+  /* Keyboard toolbar */
+  .kb-toolbar {
+    display: flex; align-items: center; padding: 10px 16px; gap: 8px;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .kb-btn {
+    width: 38px; height: 38px; border-radius: var(--r-md);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-base); cursor: pointer; color: var(--ink-secondary);
+  }
+  .kb-btn.mic {
+    background: var(--accent); color: var(--accent-fg);
+  }
+  .kb-spacer { flex: 1; }
+  .save-btn {
+    height: 38px; padding: 0 20px;
+    background: var(--accent); color: var(--accent-fg);
+    border-radius: var(--r-md); font-size: 15px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center;
+  }
+
+  /* Simulated keyboard */
+  .keyboard {
+    background: #D1D5DB;
+    padding: 8px 6px 24px;
+    display: grid;
+    gap: 6px;
+  }
+  .kb-row { display: flex; gap: 6px; justify-content: center; }
+  .key {
+    background: white; border-radius: 5px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+    height: 42px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--ink-primary); cursor: pointer;
+    flex: 1; max-width: 34px; min-width: 28px;
+  }
+  .key.wide { max-width: 50px; font-size: 13px; color: var(--ink-secondary); }
+  .key.space { max-width: 180px; }
+  .key.special { background: #ADB5BD; }
+
+  /* Dream mode variant */
+  .dream-fields {
+    padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dream-field {
+    background: var(--surface-base);
+    border-radius: var(--r-md);
+    padding: 10px 14px;
+  }
+  .dream-field label {
+    font-size: 11px; font-weight: 500; color: var(--ink-secondary);
+    display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .dream-field .value { font-size: 14px; color: var(--ink-primary); }
+  .dream-field .placeholder { font-size: 14px; color: var(--ink-disabled); }
+  .clarity-row { display: flex; gap: 8px; }
+  .clarity-dot {
+    width: 28px; height: 28px; border-radius: var(--r-full);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .emotion-chip {
+    padding: 4px 10px; border-radius: var(--r-full);
+    font-size: 12px; font-weight: 500;
+    background: rgba(168,85,247,0.1); color: var(--cat-dreams);
+    display: inline-block; margin: 2px 4px 2px 0;
+  }
+  .add-emotion {
+    padding: 4px 10px; border-radius: var(--r-full);
+    font-size: 12px; font-weight: 500;
+    border: 1.5px dashed var(--border-hairline); color: var(--ink-secondary);
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<!-- Note mode -->
+<div>
+  <div class="label">Capture Sheet — Note mode</div>
+  <div class="phone">
+    <div class="bg-screen">
+      <div class="bg-status">
+        <span class="time">9:41</span>
+        <span style="font-size:12px;color:var(--ink-secondary)">●●● WiFi 🔋</span>
+      </div>
+      <div class="bg-header">NEXUS</div>
+      <div class="bg-card">
+        <div class="bg-card-line"></div>
+        <div class="bg-card-line"></div>
+      </div>
+    </div>
+    <div class="overlay"></div>
+    <div class="sheet">
+      <div class="sheet-handle"><div class="handle-bar"></div></div>
+      <div class="mode-toggle">
+        <div class="mode-btn active">Note</div>
+        <div class="mode-btn">Dream</div>
+      </div>
+      <div class="capture-area">
+        <span class="capture-placeholder">What's on your mind?</span><span class="capture-cursor"></span>
+      </div>
+      <div class="tag-section">
+        <div class="tag-label">Tag as</div>
+        <div class="tags-row">
+          <div class="tag-chip selected">idea</div>
+          <div class="tag-chip unselected">reflection</div>
+          <div class="tag-chip unselected">task</div>
+          <div class="tag-chip unselected">note</div>
+          <div class="tag-chip unselected">+ add</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="kb-toolbar">
+        <div class="kb-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div class="kb-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        </div>
+        <div class="kb-btn mic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <div class="kb-spacer"></div>
+        <div class="save-btn">Save</div>
+      </div>
+      <div class="keyboard">
+        <div class="kb-row">
+          <div class="key">q</div><div class="key">w</div><div class="key">e</div>
+          <div class="key">r</div><div class="key">t</div><div class="key">y</div>
+          <div class="key">u</div><div class="key">i</div><div class="key">o</div>
+          <div class="key">p</div>
+        </div>
+        <div class="kb-row">
+          <div style="width:17px"></div>
+          <div class="key">a</div><div class="key">s</div><div class="key">d</div>
+          <div class="key">f</div><div class="key">g</div><div class="key">h</div>
+          <div class="key">j</div><div class="key">k</div><div class="key">l</div>
+          <div style="width:17px"></div>
+        </div>
+        <div class="kb-row">
+          <div class="key special wide">⇧</div>
+          <div class="key">z</div><div class="key">x</div><div class="key">c</div>
+          <div class="key">v</div><div class="key">b</div><div class="key">n</div>
+          <div class="key">m</div>
+          <div class="key special wide">⌫</div>
+        </div>
+        <div class="kb-row">
+          <div class="key special wide">123</div>
+          <div class="key wide">🌐</div>
+          <div class="key space" style="max-width:200px">space</div>
+          <div class="key special wide" style="background:var(--accent);color:white;font-size:13px">return</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dream mode -->
+<div>
+  <div class="label">Capture Sheet — Dream mode</div>
+  <div class="phone">
+    <div class="bg-screen">
+      <div class="bg-status">
+        <span class="time">7:03</span>
+        <span style="font-size:12px;color:var(--ink-secondary)">●●● WiFi 🔋</span>
+      </div>
+      <div class="bg-header">NEXUS</div>
+      <div class="bg-card">
+        <div class="bg-card-line"></div>
+        <div class="bg-card-line"></div>
+      </div>
+    </div>
+    <div class="overlay"></div>
+    <div class="sheet">
+      <div class="sheet-handle"><div class="handle-bar"></div></div>
+      <div class="mode-toggle">
+        <div class="mode-btn">Note</div>
+        <div class="mode-btn active">Dream</div>
+      </div>
+      <div class="dream-fields">
+        <div class="dream-field">
+          <label>Title</label>
+          <div class="value">Le pont qui s'effondre<span class="capture-cursor"></span></div>
+        </div>
+        <div class="dream-field">
+          <label>Narrative</label>
+          <div class="placeholder">Narrate the dream… (text or voice)</div>
+        </div>
+        <div class="dream-field">
+          <label>Emotions</label>
+          <div>
+            <span class="emotion-chip">Fear</span>
+            <span class="emotion-chip">Curiosity</span>
+            <span class="add-emotion">+ Add</span>
+          </div>
+        </div>
+        <div class="dream-field">
+          <label>Clarity (1–5)</label>
+          <div class="clarity-row">
+            <div class="clarity-dot" style="background:rgba(239,68,68,0.15);color:var(--danger)">1</div>
+            <div class="clarity-dot" style="background:rgba(249,115,22,0.15);color:var(--cat-nutrition)">2</div>
+            <div class="clarity-dot" style="background:rgba(79,127,250,1);color:white">3</div>
+            <div class="clarity-dot" style="background:var(--surface-base);color:var(--ink-disabled)">4</div>
+            <div class="clarity-dot" style="background:var(--surface-base);color:var(--ink-disabled)">5</div>
+          </div>
+        </div>
+        <div class="dream-field">
+          <label>Symbols</label>
+          <div class="placeholder">Tags: bridge, cables, collapse…</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="kb-toolbar">
+        <div class="kb-btn mic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <div class="kb-spacer"></div>
+        <div class="save-btn" style="background:var(--cat-dreams)">Save Dream</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS — Habits Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --surface-base: #F2F2F7; --surface-raised: #FFFFFF;
+    --ink-primary: #111111; --ink-secondary: #6E6E73; --ink-disabled: #AEAEB2;
+    --border-hairline: #E5E5EA; --accent: #4F7FFA;
+    --cat-habits: #22C55E; --cat-dreams: #A855F7; --cat-notes: #4F7FFA;
+    --cat-sport: #EF4444; --warning: #F59E0B;
+    --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-full:9999px;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  body {
+    background: #E0E0E5; font-family: 'Inter', system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 32px 16px; gap: 32px; flex-wrap: wrap;
+  }
+  .label { text-align:center; font-size:13px; color:#666; margin-bottom:8px; }
+  .phone {
+    width: 390px; background: var(--surface-base); border-radius: 44px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.08);
+    position: relative; display: flex; flex-direction: column;
+  }
+  .status-bar { display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; }
+  .status-bar .time { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .app-header { display:flex; justify-content:space-between; align-items:center; padding:4px 20px 12px; }
+  .page-title { font-size:28px; font-weight:700; color:var(--ink-primary); letter-spacing:-0.02em; }
+  .header-btn {
+    height:34px; padding:0 14px; border-radius:var(--r-full);
+    background:var(--accent); color:white; font-size:14px; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+
+  /* Summary card */
+  .summary-card {
+    margin: 0 16px 12px;
+    background: var(--surface-raised); border-radius: var(--r-xl);
+    padding: 16px; box-shadow: var(--shadow-card);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .summary-ring { position:relative; width:72px; height:72px; flex-shrink:0; }
+  .summary-ring svg { transform:rotate(-90deg); }
+  .ring-label {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .ring-num { font-size:20px; font-weight:700; color:var(--ink-primary); letter-spacing:-0.02em; }
+  .ring-sub { font-size:10px; color:var(--ink-secondary); }
+  .summary-text h3 { font-size:17px; font-weight:600; color:var(--ink-primary); margin-bottom:2px; }
+  .summary-text p { font-size:13px; color:var(--ink-secondary); line-height:1.4; }
+
+  /* Date header */
+  .date-header {
+    padding: 0 20px 8px;
+    font-size: 13px; font-weight: 500; color: var(--ink-secondary);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* Habit list */
+  .habit-list { padding: 0 16px; display: flex; flex-direction: column; gap: 6px; }
+  .habit-card {
+    background: var(--surface-raised);
+    border-radius: var(--r-xl);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .habit-card.done { background: var(--surface-raised); }
+  .habit-dot { width: 12px; height: 12px; border-radius: var(--r-full); flex-shrink: 0; }
+  .habit-info { flex: 1; }
+  .habit-name { font-size: 15px; font-weight: 500; color: var(--ink-primary); }
+  .habit-meta { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+  .check-circle {
+    width: 36px; height: 36px; border-radius: var(--r-full);
+    border: 2px solid var(--border-hairline);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; cursor: pointer;
+  }
+  .check-circle.done { border-color: transparent; }
+
+  /* Streak badge */
+  .streak-badge {
+    padding: 3px 8px; border-radius: var(--r-full);
+    font-size: 11px; font-weight: 600;
+    background: rgba(245,158,11,0.12); color: var(--warning);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* Section label */
+  .section-label {
+    padding: 12px 20px 6px;
+    font-size: 13px; font-weight: 500; color: var(--ink-secondary);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* Heatmap mini */
+  .heatmap-card {
+    margin: 8px 16px;
+    background: var(--surface-raised);
+    border-radius: var(--r-xl);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .heatmap-header { font-size:13px; font-weight:600; color:var(--ink-secondary); margin-bottom:10px; }
+  .heatmap-grid { display:flex; flex-direction:column; gap:3px; }
+  .heatmap-row { display:flex; gap:3px; }
+  .heatmap-cell {
+    width:14px; height:14px; border-radius:3px;
+    background: var(--surface-base);
+  }
+  .heatmap-cell.l1 { background: rgba(34,197,94,0.2); }
+  .heatmap-cell.l2 { background: rgba(34,197,94,0.4); }
+  .heatmap-cell.l3 { background: rgba(34,197,94,0.7); }
+  .heatmap-cell.l4 { background: rgba(34,197,94,1); }
+
+  /* FAB */
+  .fab {
+    position: absolute; bottom: 68px; left: 50%; transform: translateX(-50%);
+    width: 56px; height: 56px; border-radius: var(--r-full);
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(79,127,250,0.4); z-index: 10;
+  }
+
+  /* Tab bar */
+  .tab-bar {
+    background: rgba(242,242,247,0.92); backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-hairline);
+    display: flex; padding: 8px 0 24px; margin-top: auto;
+  }
+  .tab-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; font-weight:500; color:var(--ink-disabled); }
+  .tab-item.active { color: var(--accent); }
+  .tab-icon { width:26px; height:26px; display:flex; align-items:center; justify-content:center; }
+
+  .scroll-area { padding-bottom: 80px; overflow-y:auto; overflow-x:hidden; max-height:640px; }
+  .scroll-area::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body>
+<div>
+  <div class="label">Habits Tab</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span style="font-size:12px;color:var(--ink-secondary)">●●● 🔋</span>
+    </div>
+    <div class="app-header">
+      <span class="page-title">Habitudes</span>
+      <div class="header-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Summary -->
+      <div class="summary-card">
+        <div class="summary-ring">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="var(--border-hairline)" stroke-width="6"/>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="var(--cat-habits)" stroke-width="6"
+              stroke-dasharray="188" stroke-dashoffset="94" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-label">
+            <span class="ring-num">2</span>
+            <span class="ring-sub">of 4</span>
+          </div>
+        </div>
+        <div class="summary-text">
+          <h3>2 done today</h3>
+          <p>2 habits still to complete.<br>Best streak: 22 days.</p>
+        </div>
+      </div>
+
+      <!-- Today -->
+      <div class="date-header">Wednesday, 18 June</div>
+      <div class="habit-list">
+
+        <div class="habit-card done">
+          <div class="habit-dot" style="background:var(--cat-habits)"></div>
+          <div class="habit-info">
+            <div class="habit-name">Morning run</div>
+            <div class="habit-meta">Daily · <span style="color:var(--warning);font-weight:600">15-day streak 🔥</span></div>
+          </div>
+          <div class="streak-badge">15d</div>
+          <div class="check-circle done" style="background:var(--cat-habits)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </div>
+
+        <div class="habit-card done">
+          <div class="habit-dot" style="background:var(--accent)"></div>
+          <div class="habit-info">
+            <div class="habit-name">Read 20 min</div>
+            <div class="habit-meta">Daily · <span style="color:var(--warning);font-weight:600">8-day streak</span></div>
+          </div>
+          <div class="streak-badge">8d</div>
+          <div class="check-circle done" style="background:var(--accent)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </div>
+
+        <div class="habit-card">
+          <div class="habit-dot" style="background:var(--cat-dreams)"></div>
+          <div class="habit-info">
+            <div class="habit-name">Méditation</div>
+            <div class="habit-meta">Daily · 3-day streak</div>
+          </div>
+          <div class="check-circle"></div>
+        </div>
+
+        <div class="habit-card">
+          <div class="habit-dot" style="background:var(--warning)"></div>
+          <div class="habit-info">
+            <div class="habit-name">Journal</div>
+            <div class="habit-meta">Daily · <span style="color:var(--warning);font-weight:600">22-day streak 🔥</span></div>
+          </div>
+          <div class="streak-badge">22d</div>
+          <div class="check-circle"></div>
+        </div>
+
+      </div>
+
+      <!-- Archive section -->
+      <div class="section-label">Archived</div>
+      <div class="habit-list" style="margin-bottom:8px">
+        <div class="habit-card" style="opacity:0.45">
+          <div class="habit-dot" style="background:var(--cat-sport)"></div>
+          <div class="habit-info">
+            <div class="habit-name" style="color:var(--ink-secondary)">Cold shower</div>
+            <div class="habit-meta">Archived</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heatmap preview (for top habit) -->
+      <div class="heatmap-card">
+        <div class="heatmap-header">Morning run — last 5 weeks</div>
+        <div class="heatmap-grid">
+          <div class="heatmap-row">
+            <div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l3"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l1"></div><div class="heatmap-cell"></div>
+            <div style="width:6px"></div>
+            <div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l3"></div><div class="heatmap-cell"></div>
+            <div style="width:6px"></div>
+            <div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l2"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div>
+            <div style="width:6px"></div>
+            <div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div>
+            <div style="width:6px"></div>
+            <div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l4"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;margin-top:8px;justify-content:flex-end">
+          <span style="font-size:11px;color:var(--ink-disabled)">Less</span>
+          <div class="heatmap-cell"></div>
+          <div class="heatmap-cell l1"></div>
+          <div class="heatmap-cell l2"></div>
+          <div class="heatmap-cell l3"></div>
+          <div class="heatmap-cell l4"></div>
+          <span style="font-size:11px;color:var(--ink-disabled)">More</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FAB -->
+    <div class="fab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+        <span>Dashboard</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        <span>Capture</span>
+      </div>
+      <div class="tab-item"><div style="height:22px"></div><span style="opacity:0">·</span></div>
+      <div class="tab-item">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <span>Santé</span>
+      </div>
+      <div class="tab-item active">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <span>Habitudes</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

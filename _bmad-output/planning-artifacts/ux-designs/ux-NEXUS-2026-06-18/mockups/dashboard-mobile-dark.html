@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Fusion : Warm Editorial (sombre)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  /*
+    FUSION — WARM EDITORIAL — MODE SOMBRE
+    Conçu volontairement, pas une simple inversion des valeurs du fichier clair.
+    Hex utilisés et justification de chaque écart par rapport à un "invert" naïf :
+
+    --surface-base:   #1C1712  (noir chaud/brun umber, PAS de bleu-noir froid)
+    --surface-raised: #26201A  (brun légèrement plus clair que la base : l'élévation
+                                 des cartes vient d'un décalage de TON, comme en 1,
+                                 pas d'une ombre — une ombre brune serait invisible
+                                 sur un fond déjà sombre)
+    --surface-tint:   #2E2117  (teinte pour sync-bar / dégradé graph)
+    --ink-primary:    #F5EDE3  (blanc cassé chaud)
+    --ink-secondary:  #B3A08C  (plus clair qu'un simple invert de #8A7A6B —
+                                 recalé pour ~4.6:1 de contraste sur #1C1712)
+    --ink-disabled:   #6B5D4E
+    --border-hairline:#382D22
+
+    --accent (corail): #FF9466  — départ #FF7A4D éclairci (+~10% luminosité)
+                        et légèrement désaturé (-~8%) : le corail d'origine,
+                        utilisé tel quel comme texte/lien sur fond #1C1712,
+                        tombe sous ~3:1 ; cet ajustement le ramène à ~4.7:1
+                        tout en restant perçu comme "corail", pas orange criard.
+    --accent-2 (ambre):#FFC257  — départ #FFB020 éclairci pour la même raison.
+    --cat-habits:      #4CC47F (départ #3FAE6B, éclairci)
+    --cat-notes:       = accent #FF9466
+    --cat-dreams:      #C689E8 (départ #B26BD6, éclairci)
+    --cat-nutrition:   #FFA35C (départ #FF9142, éclairci)
+    --cat-calendar:    #6EA8FF (départ #3B82F6, éclairci)
+
+    Élévation (redessinée, pas inversée) :
+    --shadow-card / --shadow-float combinent un mince liseré interne clair
+    (rgba(255,255,255,0.04–0.06) en inset, simulant une arête qui accroche la
+    lumière ambiante) + une ombre ambiante sombre (rgba(0,0,0,0.35–0.5)).
+    Une ombre brune comme en mode clair aurait été indiscernable sur un fond
+    déjà brun-noir ; cette combinaison est la technique standard d'élévation
+    en dark UI et remplace entièrement --shadow-card/--shadow-float du clair.
+
+    Conservé à l'identique : la paire Source Serif 4 (nombres-héros) / Inter,
+    la discipline des libellés de section en majuscules espacées, le bloc de
+    séries à filets fins (hairline), les anneaux circulaires, et le FAB en
+    dégradé corail→ambre (recalculé avec les accents éclaircis ci-dessus).
+  */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --surface-base:#1C1712; --surface-raised:#26201A; --surface-tint:#2E2117;
+    --ink-primary:#F5EDE3; --ink-secondary:#B3A08C; --ink-disabled:#6B5D4E;
+    --border-hairline:#382D22;
+    --accent:#FF9466; --accent-2:#FFC257; --accent-fg:#1C1712;
+    --success:#4CC47F; --warning:#FFC257; --danger:#FF6E56;
+    --cat-notes:#FF9466; --cat-dreams:#C689E8; --cat-habits:#4CC47F;
+    --cat-nutrition:#FFA35C; --cat-calendar:#6EA8FF; --cat-graph:#C689E8;
+    --r-xs:8px; --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px; --r-full:9999px;
+    --shadow-card:0 1px 0 rgba(255,255,255,0.04) inset, 0 6px 18px rgba(0,0,0,0.35);
+    --shadow-float:0 1px 0 rgba(255,255,255,0.06) inset, 0 14px 34px rgba(0,0,0,0.5);
+  }
+  body{
+    background:#120E0A; font-family:'Inter',system-ui,sans-serif;
+    display:flex; justify-content:center; min-height:100vh; padding:32px 16px;
+  }
+  .page{max-width:920px;}
+  .rationale{
+    max-width:640px; margin:0 auto 28px; font-size:14px; line-height:1.55;
+    color:#E8DACB; background:#241C15; border:1px solid #3A2E22; border-radius:16px;
+    padding:16px 20px;
+  }
+  .rationale strong{color:#FFC257;}
+  .label{text-align:center;font-size:13px;color:#8A7A6B;margin-bottom:8px;}
+  .serif{font-family:'Source Serif 4',serif;}
+  .phone{
+    width:390px; margin:0 auto; background:var(--surface-base);
+    border-radius:44px; overflow:hidden; position:relative;
+    box-shadow:0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+  .status-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 24px 8px;color:var(--ink-primary);}
+  .status-bar .time{font-size:15px;font-weight:700;}
+  .status-icons{display:flex;gap:6px;align-items:center;}
+  .app-header{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 14px;}
+  .app-header .app-name{font-size:26px;font-weight:800;color:var(--ink-primary);letter-spacing:0.01em;}
+  .gear-btn{width:36px;height:36px;border-radius:var(--r-full);background:var(--surface-raised);border:none;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-card);color:var(--accent);}
+  .sync-bar{background:var(--surface-tint);margin:0 16px 12px;border-radius:var(--r-md);padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:12px;color:#E3B98A;font-weight:500;letter-spacing:0.01em;}
+  .sync-dot{width:8px;height:8px;border-radius:var(--r-full);background:var(--accent-2);flex-shrink:0;}
+  .scroll-area{padding:0 16px;display:flex;flex-direction:column;gap:20px;padding-bottom:100px;}
+  .section-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .section-title{font-size:11px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.12em;}
+  .section-link{font-size:13px;color:var(--accent);font-weight:600;}
+  .card{background:var(--surface-raised);border-radius:var(--r-xl);padding:20px;box-shadow:var(--shadow-card);border:1px solid var(--border-hairline);}
+  .habits-summary{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .habits-count{font-size:32px;font-weight:600;color:var(--ink-primary);letter-spacing:-0.01em;}
+  .habits-count span{font-size:17px;font-weight:400;color:var(--ink-disabled);}
+  .habits-label{font-size:11px;color:var(--ink-secondary);margin-top:3px;text-transform:uppercase;letter-spacing:0.06em;}
+  .habits-ring svg{transform:rotate(-90deg);}
+  .habit-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--border-hairline);}
+  .habit-row:first-of-type{border-top:none;padding-top:0;}
+  .habit-dot{width:10px;height:10px;border-radius:var(--r-full);flex-shrink:0;}
+  .habit-name{font-size:14px;color:var(--ink-primary);flex:1;font-weight:600;}
+  .habit-streak{font-size:12px;color:var(--ink-secondary);font-weight:500;font-variant-numeric:tabular-nums;}
+  .check-circle{width:28px;height:28px;border-radius:var(--r-full);border:2px solid var(--border-hairline);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .check-circle.done{background:var(--cat-habits);border-color:var(--cat-habits);}
+  .check-circle.done svg{color:#1C1712;}
+  .date-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(110,168,255,0.14);color:var(--cat-calendar);border-radius:var(--r-full);padding:4px 12px;font-size:11px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;}
+  .event-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border-hairline);}
+  .event-item:first-of-type{border-top:none;padding-top:0;}
+  .event-time{font-size:12px;color:var(--ink-secondary);width:44px;flex-shrink:0;padding-top:2px;font-weight:500;font-variant-numeric:tabular-nums;}
+  .event-chip-inline{flex:1;padding:5px 11px;border-radius:var(--r-sm);background:rgba(110,168,255,0.14);color:var(--cat-calendar);font-size:13px;font-weight:600;}
+  .nutrition-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+  .nutrition-cal{font-size:32px;font-weight:600;color:var(--ink-primary);letter-spacing:-0.01em;}
+  .nutrition-sub{font-size:12px;color:var(--ink-secondary);font-weight:500;margin-top:2px;}
+  .macros-row{display:flex;gap:12px;justify-content:center;margin-top:8px;}
+  .macro-item{display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .macro-ring-wrap{position:relative;width:52px;height:52px;}
+  .macro-ring-wrap svg{transform:rotate(-90deg);}
+  .macro-ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink-primary);}
+  .macro-name{font-size:10px;color:var(--ink-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;}
+  .note-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border-hairline);}
+  .note-row:first-of-type{border-top:none;padding-top:0;}
+  .note-chip{font-size:9px;font-weight:700;padding:3px 9px;border-radius:var(--r-full);background:rgba(255,148,102,0.16);color:var(--cat-notes);flex-shrink:0;white-space:nowrap;margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;}
+  .note-text{font-size:13px;color:var(--ink-primary);line-height:1.45;flex:1;}
+  .note-time{font-size:11px;color:var(--ink-disabled);flex-shrink:0;padding-top:1px;font-variant-numeric:tabular-nums;}
+  .graph-preview{background:linear-gradient(160deg,var(--surface-raised),var(--surface-tint));border-radius:var(--r-xl);padding:16px;box-shadow:var(--shadow-card);border:1px solid var(--border-hairline);min-height:140px;position:relative;overflow:hidden;}
+  .graph-node{position:absolute;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#1C1712;}
+  .graph-explore{position:absolute;bottom:12px;right:12px;font-size:12px;color:var(--accent);font-weight:600;}
+  .streaks-block{border-top:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline);padding:18px 2px;}
+  .streaks-row{display:flex;}
+  .streak-item{flex:1;text-align:left;}
+  .streak-item + .streak-item{border-left:1px solid var(--border-hairline);padding-left:14px;margin-left:14px;}
+  .streak-number{font-size:26px;font-weight:800;letter-spacing:-0.01em;}
+  .streak-label{font-size:11px;color:var(--ink-secondary);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;}
+  .tab-bar{position:sticky;bottom:0;background:rgba(28,23,18,0.88);backdrop-filter:blur(20px);border-top:1px solid var(--border-hairline);display:flex;padding:8px 0 24px;}
+  .tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--ink-disabled);position:relative;}
+  .tab-item.active{color:var(--accent);}
+  .tab-icon{width:26px;height:26px;display:flex;align-items:center;justify-content:center;}
+  .tab-badge{position:absolute;top:-2px;right:28px;width:8px;height:8px;border-radius:var(--r-full);background:var(--accent-2);}
+  .fab{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:var(--r-full);background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(255,148,102,0.35);z-index:10;}
+  .fab svg{color:#1C1712;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="rationale">
+    <strong>Fusion — Warm Editorial (sombre).</strong> Même identité que la version claire — palette chaude, serif éditorial sur les nombres-héros, bloc de séries à filets fins — mais rien n'est un simple invert. Le fond est un noir chaud/umber (#1C1712, pas de bleu-noir froid), les cartes s'élèvent par un décalage de ton + un liseré interne clair plutôt que par une ombre brune devenue invisible sur fond sombre, et le corail/l'ambre ont été éclaircis et légèrement désaturés pour rester lisibles et chauds sans devenir criards.
+  </div>
+  <div class="label">Dashboard Mobile — Fusion : Warm Editorial (sombre)</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/><rect x="13.5" y="4" width="2.5" height="8" rx="1" opacity=".3"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4C10.2 2.4 12.2 3.3 13.6 4.8L15 3.4C13.2 1.3 10.7 0 8 0S2.8 1.3 1 3.4l1.4 1.4C3.8 3.3 5.8 2.4 8 2.4z" opacity=".3"/><path d="M8 5.6c1.3 0 2.5.5 3.4 1.4L12.8 5C11.5 3.8 9.8 3 8 3s-3.5.8-4.8 2l1.4 1.4C5.5 5.5 6.7 5.6 8 5.6z"/><circle cx="8" cy="10" r="2"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor"><rect x="0" y="1" width="21" height="10" rx="3" opacity=".35"/><rect x="1" y="2" width="16" height="8" rx="2"/><path d="M22 4v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+    <div class="app-header">
+      <span class="app-name">NEXUS</span>
+      <div class="header-actions">
+        <div class="gear-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-dot"></div>
+      <span>Synchro en attente — 3 entrées</span>
+    </div>
+    <div class="scroll-area">
+      <div>
+        <div class="section-header">
+          <span class="section-title">Habitudes</span>
+          <span class="section-link">Tout voir</span>
+        </div>
+        <div class="card">
+          <div class="habits-summary">
+            <div>
+              <div class="habits-count serif">2<span>/4</span></div>
+              <div class="habits-label">faites aujourd'hui</div>
+            </div>
+            <div class="habits-ring">
+              <svg width="56" height="56" viewBox="0 0 56 56">
+                <circle cx="28" cy="28" r="23" fill="none" stroke="var(--border-hairline)" stroke-width="5"/>
+                <circle cx="28" cy="28" r="23" fill="none" stroke="var(--cat-habits)" stroke-width="5" stroke-dasharray="144" stroke-dashoffset="72" stroke-linecap="round"/>
+              </svg>
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink-primary)">50%</div>
+            </div>
+          </div>
+          <div class="habit-row">
+            <div class="habit-dot" style="background:var(--cat-habits)"></div>
+            <span class="habit-name">Morning run</span>
+            <span class="habit-streak">15j</span>
+            <div class="check-circle done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1712" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          </div>
+          <div class="habit-row">
+            <div class="habit-dot" style="background:var(--accent)"></div>
+            <span class="habit-name">Read 20 min</span>
+            <span class="habit-streak">8j</span>
+            <div class="check-circle done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1712" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          </div>
+          <div class="habit-row">
+            <div class="habit-dot" style="background:var(--cat-dreams)"></div>
+            <span class="habit-name">Méditation</span>
+            <span class="habit-streak">3j</span>
+            <div class="check-circle"></div>
+          </div>
+          <div class="habit-row">
+            <div class="habit-dot" style="background:var(--warning)"></div>
+            <span class="habit-name">Journal</span>
+            <span class="habit-streak">22j</span>
+            <div class="check-circle"></div>
+          </div>
+        </div>
+      </div>
+      <div class="streaks-block">
+        <div class="streaks-row">
+          <div class="streak-item"><div class="streak-number" style="color:var(--warning)">22</div><div class="streak-label">Série journal</div></div>
+          <div class="streak-item"><div class="streak-number" style="color:var(--cat-habits)">15</div><div class="streak-label">Série course</div></div>
+          <div class="streak-item"><div class="streak-number" style="color:var(--cat-notes)">47</div><div class="streak-label">Notes totales</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <span class="section-title">Aujourd'hui</span>
+          <span class="section-link">Calendrier</span>
+        </div>
+        <div class="card">
+          <div class="date-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Mercredi 18 juin
+          </div>
+          <div class="event-item"><span class="event-time">10:00</span><div class="event-chip-inline">Réunion équipe</div></div>
+          <div class="event-item"><span class="event-time">14:30</span><div class="event-chip-inline">Dentiste</div></div>
+          <div class="event-item"><span class="event-time">Journée</span><div class="event-chip-inline">Livraison colis</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <span class="section-title">Nutrition</span>
+          <span class="section-link">Détails</span>
+        </div>
+        <div class="card">
+          <div class="nutrition-header">
+            <div>
+              <div class="nutrition-cal serif">1 247</div>
+              <div class="nutrition-sub">/ 2 000 kcal</div>
+            </div>
+            <div style="text-align:right">
+              <div class="nutrition-sub" style="text-transform:uppercase;letter-spacing:0.06em">Restant</div>
+              <div style="font-size:22px;font-weight:700;color:var(--cat-nutrition);letter-spacing:-0.01em">753</div>
+            </div>
+          </div>
+          <div class="macros-row">
+            <div class="macro-item"><div class="macro-ring-wrap"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--border-hairline)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#FF6E56" stroke-width="5" stroke-dasharray="131" stroke-dashoffset="39" stroke-linecap="round"/></svg><div class="macro-ring-label">70%</div></div><span class="macro-name">Protéines</span></div>
+            <div class="macro-item"><div class="macro-ring-wrap"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--border-hairline)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#FFA35C" stroke-width="5" stroke-dasharray="131" stroke-dashoffset="65" stroke-linecap="round"/></svg><div class="macro-ring-label">50%</div></div><span class="macro-name">Glucides</span></div>
+            <div class="macro-item"><div class="macro-ring-wrap"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--border-hairline)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#FF9466" stroke-width="5" stroke-dasharray="131" stroke-dashoffset="105" stroke-linecap="round"/></svg><div class="macro-ring-label">20%</div></div><span class="macro-name">Lipides</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <span class="section-title">Récent</span>
+          <span class="section-link">Toutes les notes</span>
+        </div>
+        <div class="card">
+          <div class="note-row">
+            <div class="note-chip">idée</div>
+            <span class="note-text">Systèmes distribués et leurs analogies avec les fourmis</span>
+            <span class="note-time">09:12</span>
+          </div>
+          <div class="note-row">
+            <div class="note-chip" style="background:rgba(198,137,232,0.16);color:var(--cat-dreams)">rêve</div>
+            <span class="note-text">Le pont qui s'effondre — câbles emmêlés</span>
+            <span class="note-time">07:03</span>
+          </div>
+          <div class="note-row">
+            <div class="note-chip">réflexion</div>
+            <span class="note-text">La complexité est souvent une illusion de maîtrise</span>
+            <span class="note-time">Hier</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <span class="section-title">Idea Graph</span>
+          <span class="section-link">Explorer →</span>
+        </div>
+        <div class="graph-preview">
+          <svg style="position:absolute;inset:40px 0 0 0;width:100%;height:100%">
+            <line x1="100" y1="40" x2="200" y2="60" stroke="var(--border-hairline)" stroke-width="1.5"/>
+            <line x1="200" y1="60" x2="290" y2="30" stroke="var(--border-hairline)" stroke-width="1.5"/>
+            <line x1="200" y1="60" x2="240" y2="90" stroke="var(--border-hairline)" stroke-width="1.5"/>
+            <line x1="100" y1="40" x2="80" y2="80" stroke="var(--border-hairline)" stroke-width="1.5"/>
+            <line x1="290" y1="30" x2="320" y2="70" stroke="var(--border-hairline)" stroke-width="1.5"/>
+            <line x1="80" y1="80" x2="40" y2="60" stroke="var(--border-hairline)" stroke-width="1.5"/>
+          </svg>
+          <div class="graph-node" style="width:36px;height:36px;background:var(--cat-notes);top:20px;left:82px">N</div>
+          <div class="graph-node" style="width:44px;height:44px;background:var(--cat-graph);top:38px;left:178px">N</div>
+          <div class="graph-node" style="width:28px;height:28px;background:var(--cat-dreams);top:16px;left:276px">D</div>
+          <div class="graph-node" style="width:28px;height:28px;background:var(--cat-notes);top:72px;left:226px">N</div>
+          <div class="graph-node" style="width:24px;height:24px;background:var(--cat-dreams);top:66px;left:64px">D</div>
+          <div class="graph-node" style="width:22px;height:22px;background:var(--cat-notes);top:46px;left:24px">N</div>
+          <div class="graph-node" style="width:22px;height:22px;background:var(--cat-notes);top:54px;left:308px">N</div>
+          <span class="graph-explore">Explorer →</span>
+        </div>
+      </div>
+    </div>
+    <div class="fab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1712" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+    <div class="tab-bar">
+      <div class="tab-item active">
+        <div class="tab-badge"></div>
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+        <span>Dashboard</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        <span>Capture</span>
+      </div>
+      <div class="tab-item" style="padding-bottom:4px">
+        <div style="height:22px"></div>
+        <span style="opacity:0">·</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <span>Santé</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <span>Habitudes</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

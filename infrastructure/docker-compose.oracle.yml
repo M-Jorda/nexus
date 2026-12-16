@@ -1,0 +1,139 @@
+version: '3.9'
+
+# Production compose for the Oracle Cloud Always Free VM. Standalone rather
+# than an override of docker-compose.yml (Compose can override a service's
+# fields but can't *remove* one that a base file defines — Neo4j here is
+# deliberately absent, replaced by Neo4j AuraDB Free, so a from-scratch file
+# is clearer than fighting the override merge for a negative diff).
+#
+# Differences from docker-compose.yml (dev/local):
+#   - No `neo4j` service — points at Neo4j AuraDB Free instead (NEXUS_NEO4J_URI
+#     in .env uses `neo4j+s://...`, no local container to run).
+#   - No `ollama` service since Story 16.1 — embeddings and chat use the
+#     Gemini API (NEXUS_GEMINI_API_KEY in .env).
+#   - Whisper only starts with `--profile whisper` — dictations are
+#     transcribed by Gemini (NEXUS_TRANSCRIPTION_PROVIDER=gemini, the
+#     default), so the container would just hold 1-2 GB of RAM for nothing.
+#   - Postgres/Redis/Whisper publish no host ports — only reachable
+#     from other containers on the compose network by service name, exactly
+#     like the api service already does. On a LAN-only dev machine that
+#     didn't matter; on a VM with a public IP it does.
+#   - Caddy replaces nginx as the reverse proxy: automatic HTTPS via Let's
+#     Encrypt from one `Caddyfile` line, no separate certbot process to run
+#     and renew by hand.
+#
+# Usage: see _bmad-output/planning-artifacts/oracle-cloud-migration-runbook.md
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${NEXUS_POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  whisper:
+    image: onerahmet/openai-whisper-asr-webservice:latest
+    profiles: ["whisper"]
+    environment:
+      ASR_MODEL: base
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9000/docs"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    # Voice-note audio (lib/audio-uploads.ts writes to <cwd>/uploads) must
+    # outlive container rebuilds — and live on the host where backup.sh archives it.
+    volumes:
+      - ../apps/api/uploads:/app/uploads
+      # The evening lesson reads NEXUS's own code (Mel, 2026-09-28): only the
+      # source, read-only — never .env or backups/.
+      - ../apps:/repo/apps:ro
+      - ../packages:/repo/packages:ro
+      - ../infrastructure:/repo/infrastructure:ro
+      - ../package.json:/repo/package.json:ro
+      - ../pnpm-workspace.yaml:/repo/pnpm-workspace.yaml:ro
+      - ../_bmad-output:/repo/_bmad-output:ro
+      - ../README.md:/repo/README.md:ro
+    environment:
+      NEXUS_DATABASE_URL: postgresql://nexus:${NEXUS_POSTGRES_PASSWORD}@postgres:5432/nexus
+      NEXUS_REDIS_URL: redis://redis:6379
+      # Neo4j AuraDB Free — no local container. `neo4j+s://` (not `bolt://`)
+      # is Aura's own scheme for its managed TLS Bolt endpoint; copy the
+      # exact URI Aura gives you at instance-creation time.
+      NEXUS_NEO4J_URI: ${NEXUS_NEO4J_URI}
+      NEXUS_NEO4J_USER: ${NEXUS_NEO4J_USER}
+      NEXUS_NEO4J_PASSWORD: ${NEXUS_NEO4J_PASSWORD}
+      NEXUS_JWT_SECRET: ${NEXUS_JWT_SECRET}
+      NEXUS_JWT_REFRESH_SECRET: ${NEXUS_JWT_REFRESH_SECRET}
+      NEXUS_TOTP_ENCRYPTION_KEY: ${NEXUS_TOTP_ENCRYPTION_KEY}
+      NEXUS_GEMINI_API_KEY: ${NEXUS_GEMINI_API_KEY}
+      NEXUS_GEMINI_CHAT_MODEL: ${NEXUS_GEMINI_CHAT_MODEL:-gemini-3.5-flash-lite}
+      NEXUS_TRANSCRIPTION_PROVIDER: ${NEXUS_TRANSCRIPTION_PROVIDER:-gemini}
+      # Epic 19 — dev digest read from the mailbox (read-only); off while empty.
+      NEXUS_DIGEST_IMAP_HOST: ${NEXUS_DIGEST_IMAP_HOST:-imap.gmail.com}
+      NEXUS_DIGEST_IMAP_PORT: ${NEXUS_DIGEST_IMAP_PORT:-993}
+      NEXUS_DIGEST_IMAP_USER: ${NEXUS_DIGEST_IMAP_USER:-}
+      NEXUS_DIGEST_IMAP_PASSWORD: ${NEXUS_DIGEST_IMAP_PASSWORD:-}
+      NEXUS_DIGEST_SENDER: ${NEXUS_DIGEST_SENDER:-}
+      # Required by env.ts even while unused — only called when
+      # NEXUS_TRANSCRIPTION_PROVIDER=whisper (then start with --profile whisper).
+      NEXUS_WHISPER_BASE_URL: http://whisper:9000
+      NEXUS_OPEN_FOOD_FACTS_BASE_URL: https://world.openfoodfacts.org
+      NEXUS_REPO_DIR: /repo
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      NEXUS_DOMAIN: ${NEXUS_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

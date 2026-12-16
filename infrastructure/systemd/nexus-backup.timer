@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily NEXUS backup
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+# The PC is often off at 04:00 — run the missed backup at next boot instead of skipping it.
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

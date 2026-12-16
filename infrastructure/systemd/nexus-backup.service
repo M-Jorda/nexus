@@ -1,0 +1,6 @@
+[Unit]
+Description=NEXUS backup (Postgres + uploads)
+
+[Service]
+Type=oneshot
+ExecStart=__NEXUS_ROOT__/infrastructure/scripts/backup.sh

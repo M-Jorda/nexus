@@ -1,0 +1,140 @@
+version: '3.9'
+
+services:
+  postgres:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${NEXUS_POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${NEXUS_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  neo4j:
+    restart: unless-stopped
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/${NEXUS_NEO4J_PASSWORD}
+    ports:
+      - "127.0.0.1:${NEXUS_NEO4J_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${NEXUS_NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:7474"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:${NEXUS_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  whisper:
+    restart: unless-stopped
+    image: onerahmet/openai-whisper-asr-webservice:latest
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      ASR_MODEL: base
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9000/docs"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+
+  api:
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    # Where the phone reaches the API (LAN or VPN). Behind a relay on the same
+    # machine: NEXUS_API_BIND=127.0.0.1:3002.
+    ports:
+      - "${NEXUS_API_BIND:-0.0.0.0:3001}:3001"
+    # Voice-note audio (lib/audio-uploads.ts writes to <cwd>/uploads) must
+    # outlive container rebuilds — and live on the host where backup.sh archives it.
+    volumes:
+      - ../apps/api/uploads:/app/uploads
+      # Mel, 2026-10-12 — « garder une copie sur le PC, toujours »: every file
+      # passed through NEXUS (lib/stored-files.ts), on the PC's disk.
+      - ../fichiers:/app/files
+      # The evening lesson reads NEXUS's own code (Mel, 2026-09-28): only the
+      # source, read-only — never .env or backups/.
+      - ../apps:/repo/apps:ro
+      - ../packages:/repo/packages:ro
+      - ../infrastructure:/repo/infrastructure:ro
+      - ../package.json:/repo/package.json:ro
+      - ../pnpm-workspace.yaml:/repo/pnpm-workspace.yaml:ro
+      - ../_bmad-output:/repo/_bmad-output:ro
+      - ../README.md:/repo/README.md:ro
+    environment:
+      NEXUS_DATABASE_URL: postgresql://nexus:${NEXUS_POSTGRES_PASSWORD}@postgres:5432/nexus
+      NEXUS_REDIS_URL: redis://redis:6379
+      NEXUS_NEO4J_URI: bolt://neo4j:7687
+      NEXUS_NEO4J_USER: neo4j
+      NEXUS_NEO4J_PASSWORD: ${NEXUS_NEO4J_PASSWORD}
+      NEXUS_JWT_SECRET: ${NEXUS_JWT_SECRET}
+      NEXUS_JWT_REFRESH_SECRET: ${NEXUS_JWT_REFRESH_SECRET}
+      NEXUS_TOTP_ENCRYPTION_KEY: ${NEXUS_TOTP_ENCRYPTION_KEY}
+      NEXUS_GEMINI_API_KEY: ${NEXUS_GEMINI_API_KEY}
+      NEXUS_GEMINI_CHAT_MODEL: ${NEXUS_GEMINI_CHAT_MODEL:-gemini-3.5-flash-lite}
+      NEXUS_TRANSCRIPTION_PROVIDER: ${NEXUS_TRANSCRIPTION_PROVIDER:-gemini}
+      # Epic 19 — dev digest read from the mailbox (read-only); off while empty.
+      NEXUS_DIGEST_IMAP_HOST: ${NEXUS_DIGEST_IMAP_HOST:-imap.gmail.com}
+      NEXUS_DIGEST_IMAP_PORT: ${NEXUS_DIGEST_IMAP_PORT:-993}
+      NEXUS_DIGEST_IMAP_USER: ${NEXUS_DIGEST_IMAP_USER:-}
+      NEXUS_DIGEST_IMAP_PASSWORD: ${NEXUS_DIGEST_IMAP_PASSWORD:-}
+      NEXUS_DIGEST_SENDER: ${NEXUS_DIGEST_SENDER:-}
+      NEXUS_WHISPER_BASE_URL: http://whisper:9000
+      NEXUS_OPEN_FOOD_FACTS_BASE_URL: https://world.openfoodfacts.org
+      NEXUS_REPO_DIR: /repo
+      # Mel, 2026-10-05: `claude setup-token` (subscription); empty = Gemini only.
+      NEXUS_CLAUDE_OAUTH_TOKEN: ${NEXUS_CLAUDE_OAUTH_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    restart: unless-stopped
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  neo4j_data:

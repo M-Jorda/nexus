@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS — Nutrition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --surface-base: #F2F2F7; --surface-raised: #FFFFFF;
+    --ink-primary: #111111; --ink-secondary: #6E6E73; --ink-disabled: #AEAEB2;
+    --border-hairline: #E5E5EA; --accent: #4F7FFA; --accent-fg: #FFFFFF;
+    --cat-nutrition: #F97316; --cat-sport: #EF4444;
+    --success: #22C55E; --warning: #F59E0B;
+    --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-full:9999px;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  body {
+    background: #E0E0E5; font-family: 'Inter', system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 32px 16px; gap: 32px; flex-wrap: wrap;
+  }
+  .label { text-align:center; font-size:13px; color:#666; margin-bottom:8px; }
+  .phone {
+    width: 390px; background: var(--surface-base); border-radius: 44px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.08);
+    position: relative; display: flex; flex-direction: column;
+  }
+  .status-bar { display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; }
+  .time { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .app-header { display:flex; justify-content:space-between; align-items:center; padding:4px 20px 8px; }
+  .page-title { font-size:28px; font-weight:700; color:var(--ink-primary); letter-spacing:-0.02em; }
+
+  /* Segment control */
+  .segment {
+    display:flex; background:var(--surface-base); border-radius:var(--r-full);
+    padding:3px; margin: 0 16px 12px;
+  }
+  .seg-btn {
+    flex:1; padding:7px; border-radius:var(--r-full); text-align:center;
+    font-size:14px; font-weight:500; color:var(--ink-secondary); cursor:pointer;
+  }
+  .seg-btn.active {
+    background:var(--surface-raised); color:var(--ink-primary); box-shadow:var(--shadow-card);
+  }
+
+  /* Summary card */
+  .summary-card {
+    margin: 0 16px 12px;
+    background: var(--surface-raised); border-radius: var(--r-xl);
+    padding: 16px; box-shadow: var(--shadow-card);
+  }
+  .cal-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .cal-main { }
+  .cal-num { font-size:28px; font-weight:700; color:var(--ink-primary); letter-spacing:-0.02em; }
+  .cal-label { font-size:12px; color:var(--ink-secondary); }
+  .cal-remaining { text-align:right; }
+  .cal-rem-num { font-size:22px; font-weight:700; color:var(--cat-nutrition); letter-spacing:-0.02em; }
+  .cal-rem-label { font-size:12px; color:var(--ink-secondary); }
+
+  /* Progress bar */
+  .progress-bar-wrap { margin-bottom:14px; }
+  .progress-bar-bg { height:6px; background:var(--border-hairline); border-radius:var(--r-full); overflow:hidden; }
+  .progress-bar-fill { height:100%; background:var(--cat-nutrition); border-radius:var(--r-full); }
+
+  .macros-row { display:flex; gap:10px; }
+  .macro-item { flex:1; }
+  .macro-label { font-size:11px; color:var(--ink-secondary); margin-bottom:4px; }
+  .macro-bar-bg { height:4px; background:var(--border-hairline); border-radius:var(--r-full); overflow:hidden; margin-bottom:3px; }
+  .macro-bar-fill { height:100%; border-radius:var(--r-full); }
+  .macro-nums { font-size:11px; color:var(--ink-primary); font-weight:500; }
+  .macro-total { color:var(--ink-disabled); font-weight:400; }
+
+  /* Meal sections */
+  .scroll-area { overflow-y:auto; overflow-x:hidden; max-height:590px; padding-bottom:90px; }
+  .scroll-area::-webkit-scrollbar { display:none; }
+  .meal-section { padding: 0 16px 8px; }
+  .meal-header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 10px 0 6px;
+  }
+  .meal-title { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .meal-cal { font-size:13px; color:var(--ink-secondary); }
+  .meal-add {
+    width:28px; height:28px; border-radius:var(--r-full);
+    background:rgba(79,127,250,0.1); color:var(--accent);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .food-row {
+    background:var(--surface-raised); border-radius:var(--r-md);
+    padding:10px 14px; margin-bottom:4px; box-shadow:var(--shadow-card);
+    display:flex; align-items:center; gap:10px;
+  }
+  .food-info { flex:1; }
+  .food-name { font-size:14px; font-weight:500; color:var(--ink-primary); }
+  .food-qty { font-size:12px; color:var(--ink-secondary); }
+  .food-cal { font-size:14px; font-weight:600; color:var(--cat-nutrition); }
+  .food-macros { font-size:11px; color:var(--ink-secondary); }
+  .meal-empty {
+    background:var(--surface-raised); border-radius:var(--r-md);
+    padding:14px; box-shadow:var(--shadow-card); margin-bottom:4px;
+    text-align:center;
+  }
+  .meal-empty span { font-size:13px; color:var(--ink-disabled); }
+
+  .divider-section { height:1px; background:var(--border-hairline); margin:4px 16px 0; }
+
+  /* FAB */
+  .fab {
+    position: absolute; bottom: 68px; left: 50%; transform: translateX(-50%);
+    width: 56px; height: 56px; border-radius: var(--r-full);
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(79,127,250,0.4); z-index: 10;
+  }
+
+  /* Tab bar */
+  .tab-bar {
+    background: rgba(242,242,247,0.92); backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-hairline);
+    display: flex; padding: 8px 0 24px; margin-top: auto;
+  }
+  .tab-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; font-weight:500; color:var(--ink-disabled); }
+  .tab-item.active { color: var(--accent); }
+  .tab-icon { width:26px; height:26px; display:flex; align-items:center; justify-content:center; }
+
+  /* Search screen overlay */
+  .search-screen {
+    position: absolute; inset: 0; background: var(--surface-base);
+    display: flex; flex-direction: column; z-index: 20;
+    border-radius: 44px; overflow: hidden;
+  }
+  .search-header { padding: 14px 24px 0; }
+  .search-header .time { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .search-bar-row {
+    display:flex; align-items:center; gap:8px; padding:10px 16px 8px;
+  }
+  .search-bar {
+    flex:1; background:var(--surface-raised); border-radius:var(--r-full);
+    padding: 9px 14px; display:flex; align-items:center; gap:8px;
+    box-shadow:var(--shadow-card);
+  }
+  .search-input { font-size:15px; color:var(--ink-primary); flex:1; }
+  .search-cursor { display:inline-block; width:2px; height:16px; background:var(--accent); vertical-align:text-bottom; }
+  .barcode-btn {
+    width:44px; height:44px; border-radius:var(--r-full);
+    background:var(--surface-raised); display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-card); color:var(--ink-secondary); flex-shrink:0;
+  }
+  .cancel-btn { font-size:15px; color:var(--accent); font-weight:500; cursor:pointer; flex-shrink:0; }
+  .search-results { padding: 4px 16px; overflow-y:auto; flex:1; }
+  .search-results::-webkit-scrollbar { display:none; }
+  .result-row {
+    background:var(--surface-raised); border-radius:var(--r-md);
+    padding:12px 14px; margin-bottom:6px; box-shadow:var(--shadow-card);
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+  }
+  .result-icon {
+    width:36px; height:36px; border-radius:var(--r-sm);
+    background:rgba(249,115,22,0.1); display:flex; align-items:center; justify-content:center;
+    color:var(--cat-nutrition); flex-shrink:0;
+  }
+  .result-info { flex:1; }
+  .result-name { font-size:14px; font-weight:500; color:var(--ink-primary); }
+  .result-brand { font-size:12px; color:var(--ink-secondary); }
+  .result-cal { font-size:14px; font-weight:700; color:var(--cat-nutrition); }
+  .result-per { font-size:11px; color:var(--ink-secondary); }
+
+  /* Quantity sheet */
+  .qty-sheet {
+    position:absolute; inset:0; z-index:30; border-radius:44px; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .qty-backdrop { flex:1; background:rgba(0,0,0,0.4); }
+  .qty-panel {
+    background:var(--surface-raised);
+    border-radius:var(--r-lg) var(--r-lg) 0 0;
+    padding:0 0 24px;
+  }
+  .qty-handle { display:flex; justify-content:center; padding:12px 0 8px; }
+  .handle-bar { width:36px; height:4px; border-radius:var(--r-full); background:var(--border-hairline); }
+  .qty-title { font-size:17px; font-weight:600; color:var(--ink-primary); padding:0 20px 16px; }
+  .qty-product { padding:0 16px 14px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border-hairline); }
+  .qty-product-name { font-size:15px; font-weight:500; color:var(--ink-primary); }
+  .qty-product-cal { font-size:13px; color:var(--ink-secondary); }
+  .qty-fields { padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .qty-row { display:flex; gap:10px; }
+  .qty-field { flex:1; }
+  .qty-label { font-size:12px; color:var(--ink-secondary); margin-bottom:4px; font-weight:500; text-transform:uppercase; letter-spacing:0.05em; }
+  .qty-input {
+    background:var(--surface-base); border-radius:var(--r-md);
+    padding:10px 14px; font-size:16px; font-weight:600; color:var(--ink-primary);
+  }
+  .meal-type-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .meal-type-chip {
+    padding:6px 14px; border-radius:var(--r-full);
+    font-size:13px; font-weight:500; cursor:pointer;
+  }
+  .meal-type-chip.sel { background:rgba(79,127,250,0.12); color:var(--accent); }
+  .meal-type-chip.unsel { background:var(--surface-base); color:var(--ink-secondary); }
+  .qty-preview { background:var(--surface-base); border-radius:var(--r-md); padding:12px 14px; display:flex; justify-content:space-between; }
+  .qty-preview-label { font-size:13px; color:var(--ink-secondary); }
+  .qty-preview-val { font-size:15px; font-weight:700; color:var(--cat-nutrition); }
+  .add-btn {
+    margin:0 16px; height:50px; background:var(--accent); color:var(--accent-fg);
+    border-radius:var(--r-xl); display:flex; align-items:center; justify-content:center;
+    font-size:16px; font-weight:600; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- Nutrition diary -->
+<div>
+  <div class="label">Nutrition Diary</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">13:22</span><span style="font-size:12px;color:var(--ink-secondary)">●●● 🔋</span></div>
+    <div class="app-header">
+      <span class="page-title">Santé</span>
+      <div style="display:flex;gap:8px">
+        <div style="font-size:13px;color:var(--accent);font-weight:500">< Wed 18</div>
+        <div style="font-size:13px;color:var(--ink-disabled);font-weight:500">19 ></div>
+      </div>
+    </div>
+    <div class="segment">
+      <div class="seg-btn active">Nutrition</div>
+      <div class="seg-btn">Workouts</div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Summary -->
+      <div class="summary-card">
+        <div class="cal-row">
+          <div class="cal-main">
+            <div class="cal-num">1 247</div>
+            <div class="cal-label">kcal eaten</div>
+          </div>
+          <div class="cal-remaining">
+            <div class="cal-rem-num">753</div>
+            <div class="cal-rem-label">remaining</div>
+          </div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:62%"></div>
+          </div>
+        </div>
+        <div class="macros-row">
+          <div class="macro-item">
+            <div class="macro-label">Protein</div>
+            <div class="macro-bar-bg">
+              <div class="macro-bar-fill" style="width:70%;background:#EF4444"></div>
+            </div>
+            <div class="macro-nums">84g <span class="macro-total">/ 120g</span></div>
+          </div>
+          <div class="macro-item">
+            <div class="macro-label">Carbs</div>
+            <div class="macro-bar-bg">
+              <div class="macro-bar-fill" style="width:50%;background:var(--cat-nutrition)"></div>
+            </div>
+            <div class="macro-nums">127g <span class="macro-total">/ 250g</span></div>
+          </div>
+          <div class="macro-item">
+            <div class="macro-label">Fat</div>
+            <div class="macro-bar-bg">
+              <div class="macro-bar-fill" style="width:38%;background:var(--accent)"></div>
+            </div>
+            <div class="macro-nums">26g <span class="macro-total">/ 67g</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakfast -->
+      <div class="meal-section">
+        <div class="meal-header">
+          <span class="meal-title">Breakfast</span>
+          <span class="meal-cal">487 kcal</span>
+          <div class="meal-add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="food-row">
+          <div class="food-info">
+            <div class="food-name">Flocons d'avoine</div>
+            <div class="food-qty">80g · Quaker</div>
+          </div>
+          <div>
+            <div class="food-cal">296 kcal</div>
+            <div class="food-macros">P 10g · C 54g · L 6g</div>
+          </div>
+        </div>
+        <div class="food-row">
+          <div class="food-info">
+            <div class="food-name">Lait demi-écrémé</div>
+            <div class="food-qty">200ml</div>
+          </div>
+          <div>
+            <div class="food-cal">92 kcal</div>
+            <div class="food-macros">P 6g · C 9g · L 3g</div>
+          </div>
+        </div>
+        <div class="food-row">
+          <div class="food-info">
+            <div class="food-name">Banane</div>
+            <div class="food-qty">1 pièce · 120g</div>
+          </div>
+          <div>
+            <div class="food-cal">99 kcal</div>
+            <div class="food-macros">P 1g · C 25g · L 0g</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-section"></div>
+
+      <!-- Lunch -->
+      <div class="meal-section">
+        <div class="meal-header">
+          <span class="meal-title">Lunch</span>
+          <span class="meal-cal">760 kcal</span>
+          <div class="meal-add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="food-row">
+          <div class="food-info">
+            <div class="food-name">Riz basmati cuit</div>
+            <div class="food-qty">200g</div>
+          </div>
+          <div>
+            <div class="food-cal">260 kcal</div>
+            <div class="food-macros">P 5g · C 56g · L 1g</div>
+          </div>
+        </div>
+        <div class="food-row">
+          <div class="food-info">
+            <div class="food-name">Poulet grillé</div>
+            <div class="food-qty">150g</div>
+          </div>
+          <div>
+            <div class="food-cal">248 kcal</div>
+            <div class="food-macros">P 46g · C 0g · L 5g</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-section"></div>
+
+      <!-- Dinner empty -->
+      <div class="meal-section">
+        <div class="meal-header">
+          <span class="meal-title">Dinner</span>
+          <span class="meal-cal">0 kcal</span>
+          <div class="meal-add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="meal-empty"><span>Add dinner</span></div>
+      </div>
+    </div>
+
+    <div class="fab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div><span>Dashboard</span></div>
+      <div class="tab-item"><div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><span>Capture</span></div>
+      <div class="tab-item"><div style="height:22px"></div><span style="opacity:0">·</span></div>
+      <div class="tab-item active"><div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><span>Santé</span></div>
+      <div class="tab-item"><div class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><span>Habitudes</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Search + Quantity sheet -->
+<div>
+  <div class="label">Ingredient Search → Quantity Sheet</div>
+  <div class="phone">
+    <!-- Search screen -->
+    <div class="search-screen">
+      <div class="search-header"><div class="time">13:24</div></div>
+      <div class="search-bar-row">
+        <div class="search-bar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-secondary)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-input">poulet<span class="search-cursor"></span></span>
+        </div>
+        <div class="barcode-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="2" height="16"/><rect x="4" y="4" width="1" height="16"/><rect x="6" y="4" width="2" height="16"/><rect x="9" y="4" width="1" height="16"/><rect x="11" y="4" width="2" height="16"/><rect x="14" y="4" width="3" height="16"/><rect x="18" y="4" width="1" height="16"/><rect x="20" y="4" width="2" height="16"/></svg>
+        </div>
+        <span class="cancel-btn">Cancel</span>
+      </div>
+
+      <div style="padding:4px 16px 8px;font-size:12px;color:var(--ink-secondary)">Open Food Facts · 847 results</div>
+
+      <div class="search-results">
+        <div class="result-row" style="border:2px solid var(--accent)">
+          <div class="result-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="result-info">
+            <div class="result-name">Poulet grillé (blanc)</div>
+            <div class="result-brand">Generic · per 100g</div>
+          </div>
+          <div style="text-align:right">
+            <div class="result-cal">165 kcal</div>
+            <div class="result-per">P 31g · L 4g</div>
+          </div>
+        </div>
+        <div class="result-row">
+          <div class="result-icon">🍗</div>
+          <div class="result-info">
+            <div class="result-name">Nuggets de poulet</div>
+            <div class="result-brand">McDonald's · per 100g</div>
+          </div>
+          <div style="text-align:right">
+            <div class="result-cal">296 kcal</div>
+            <div class="result-per">P 15g · L 18g</div>
+          </div>
+        </div>
+        <div class="result-row">
+          <div class="result-icon">🥩</div>
+          <div class="result-info">
+            <div class="result-name">Escalope de poulet</div>
+            <div class="result-brand">Leader Price · per 100g</div>
+          </div>
+          <div style="text-align:right">
+            <div class="result-cal">112 kcal</div>
+            <div class="result-per">P 22g · L 2g</div>
+          </div>
+        </div>
+        <div class="result-row">
+          <div class="result-icon">🥘</div>
+          <div class="result-info">
+            <div class="result-name">Poulet rôti avec peau</div>
+            <div class="result-brand">Generic · per 100g</div>
+          </div>
+          <div style="text-align:right">
+            <div class="result-cal">239 kcal</div>
+            <div class="result-per">P 27g · L 14g</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quantity sheet on top -->
+      <div class="qty-sheet">
+        <div class="qty-backdrop"></div>
+        <div class="qty-panel">
+          <div class="qty-handle"><div class="handle-bar"></div></div>
+          <div class="qty-title">Add to diary</div>
+          <div class="qty-product">
+            <div>
+              <div class="qty-product-name">Poulet grillé (blanc)</div>
+              <div class="qty-product-cal">165 kcal / 100g · P 31g · C 0g · L 4g</div>
+            </div>
+          </div>
+          <div class="qty-fields">
+            <div class="qty-row">
+              <div class="qty-field">
+                <div class="qty-label">Quantity</div>
+                <div class="qty-input">150<span style="font-size:14px;color:var(--ink-secondary);font-weight:400">g</span></div>
+              </div>
+              <div class="qty-field">
+                <div class="qty-label">Unit</div>
+                <div class="qty-input" style="font-size:15px;font-weight:500">grams ▾</div>
+              </div>
+            </div>
+            <div>
+              <div class="qty-label">Meal</div>
+              <div class="meal-type-row" style="margin-top:6px">
+                <div class="meal-type-chip unsel">Breakfast</div>
+                <div class="meal-type-chip sel">Lunch</div>
+                <div class="meal-type-chip unsel">Dinner</div>
+                <div class="meal-type-chip unsel">Snack</div>
+              </div>
+            </div>
+            <div class="qty-preview">
+              <span class="qty-preview-label">Total for 150g</span>
+              <span class="qty-preview-val">248 kcal · P 47g · L 6g</span>
+            </div>
+          </div>
+          <div class="add-btn">Add to Lunch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

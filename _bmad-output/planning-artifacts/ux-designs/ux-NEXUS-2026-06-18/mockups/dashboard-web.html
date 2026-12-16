@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS — Dashboard Web (PC)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --surface-base: #F2F2F7; --surface-raised: #FFFFFF; --surface-overlay: #FAFAFA;
+    --ink-primary: #111111; --ink-secondary: #6E6E73; --ink-disabled: #AEAEB2;
+    --border-hairline: #E5E5EA; --accent: #4F7FFA; --accent-fg: #FFFFFF;
+    --success: #22C55E; --warning: #F59E0B; --danger: #EF4444;
+    --cat-notes: #4F7FFA; --cat-dreams: #A855F7; --cat-habits: #22C55E;
+    --cat-nutrition: #F97316; --cat-sport: #EF4444; --cat-calendar: #3B82F6;
+    --cat-graph: #8B5CF6;
+    --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-full:9999px;
+    --shadow-card: 0 1px 4px rgba(0,0,0,0.08);
+    --sidebar-w: 240px;
+  }
+  body {
+    background: #C8C8CF; font-family: 'Inter', system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 32px 16px;
+  }
+  .label { text-align:center; font-size:13px; color:#666; margin-bottom:8px; }
+  .browser-frame {
+    width: 1100px; background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  .browser-chrome {
+    background: #F0F0F2; padding: 10px 14px 8px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid #DDDDE0;
+  }
+  .traffic-lights { display:flex; gap:6px; }
+  .dot { width:12px; height:12px; border-radius:50%; }
+  .dot.red { background:#FF5F57; }
+  .dot.yellow { background:#FEBC2E; }
+  .dot.green { background:#28C840; }
+  .url-bar {
+    flex:1; background:#fff; border-radius:6px; padding:5px 12px;
+    font-size:13px; color:var(--ink-secondary); border:1px solid #DDDDE0;
+    max-width:360px; margin: 0 auto;
+  }
+
+  /* App layout */
+  .app-layout { display: flex; min-height: 640px; background: var(--surface-base); }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--surface-raised);
+    border-right: 1px solid var(--border-hairline);
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    font-size: 20px; font-weight: 700; color: var(--ink-primary);
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .sidebar-logo span { color: var(--accent); }
+
+  .nav-group { padding: 12px 10px 4px; }
+  .nav-label { font-size: 11px; font-weight: 500; color: var(--ink-disabled); text-transform: uppercase; letter-spacing: 0.07em; padding: 4px 10px; margin-bottom: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--r-md);
+    font-size: 14px; font-weight: 500; color: var(--ink-secondary);
+    cursor: pointer; margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--surface-base); }
+  .nav-item.active { background: rgba(79,127,250,0.08); color: var(--accent); }
+  .nav-item.active svg { color: var(--accent); }
+  .nav-icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--ink-secondary); }
+
+  .sidebar-footer {
+    margin-top: auto; padding: 12px;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .user-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--r-md); }
+  .avatar {
+    width:32px; height:32px; border-radius:var(--r-full);
+    background: var(--accent); display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; color:white; flex-shrink:0;
+  }
+  .user-name { font-size:14px; font-weight:500; color:var(--ink-primary); }
+  .user-sub { font-size:12px; color:var(--ink-secondary); }
+
+  /* Main content */
+  .main { flex:1; overflow-y:auto; padding:24px; }
+  .main::-webkit-scrollbar { display:none; }
+
+  .main-header {
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;
+  }
+  .main-title { font-size:24px; font-weight:700; color:var(--ink-primary); letter-spacing:-0.02em; }
+  .main-date { font-size:14px; color:var(--ink-secondary); }
+  .main-actions { display:flex; gap:8px; }
+  .btn-primary {
+    height:36px; padding:0 16px; border-radius:var(--r-md);
+    background:var(--accent); color:var(--accent-fg);
+    font-size:14px; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;
+  }
+  .btn-secondary {
+    height:36px; padding:0 16px; border-radius:var(--r-md);
+    background:var(--surface-raised); color:var(--ink-primary);
+    font-size:14px; font-weight:500; border:1px solid var(--border-hairline);
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+  }
+
+  /* Card grid */
+  .card-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .card {
+    background:var(--surface-raised); border-radius:var(--r-xl);
+    padding:18px; box-shadow:var(--shadow-card);
+  }
+  .card-full { grid-column:1/-1; }
+  .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .card-title { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .card-link { font-size:13px; color:var(--accent); font-weight:500; cursor:pointer; }
+
+  /* Metric */
+  .metric-num { font-size:28px; font-weight:700; letter-spacing:-0.02em; }
+  .metric-label { font-size:12px; color:var(--ink-secondary); margin-top:2px; }
+
+  /* Habit rows web */
+  .habit-row-web {
+    display:flex; align-items:center; gap:10px; padding:8px 0;
+    border-bottom:1px solid var(--border-hairline);
+  }
+  .habit-row-web:last-child { border:none; }
+  .h-dot { width:10px; height:10px; border-radius:var(--r-full); flex-shrink:0; }
+  .h-name { font-size:14px; font-weight:500; color:var(--ink-primary); flex:1; }
+  .h-streak { font-size:12px; color:var(--ink-secondary); }
+  .h-check {
+    width:28px; height:28px; border-radius:var(--r-full);
+    border:2px solid var(--border-hairline); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .h-check.done { background:var(--cat-habits); border-color:var(--cat-habits); }
+
+  /* Calendar widget */
+  .cal-mini-month {
+    display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-bottom:12px;
+  }
+  .cal-day-head { text-align:center; font-size:10px; color:var(--ink-secondary); font-weight:500; padding:2px 0; }
+  .cal-day {
+    text-align:center; font-size:12px; color:var(--ink-primary);
+    padding:4px 0; border-radius:var(--r-sm); cursor:pointer;
+  }
+  .cal-day:hover { background:var(--surface-base); }
+  .cal-day.today { background:var(--accent); color:white; font-weight:600; border-radius:var(--r-full); }
+  .cal-day.other { color:var(--ink-disabled); }
+  .cal-day.has-event { position:relative; }
+  .cal-day.has-event::after {
+    content:''; position:absolute; bottom:1px; left:50%; transform:translateX(-50%);
+    width:4px; height:4px; border-radius:50%; background:var(--cat-calendar);
+  }
+  .event-list { display:flex; flex-direction:column; gap:4px; }
+  .event-web {
+    display:flex; align-items:center; gap:10px; padding:6px 10px;
+    background:rgba(59,130,246,0.08); border-radius:var(--r-sm);
+    border-left:3px solid var(--cat-calendar);
+  }
+  .event-time-web { font-size:12px; color:var(--cat-calendar); font-weight:600; width:40px; }
+  .event-name-web { font-size:13px; color:var(--ink-primary); font-weight:500; }
+
+  /* Nutrition web */
+  .nutrition-summary-web {
+    display:flex; align-items:center; gap:16px; margin-bottom:14px;
+  }
+  .nut-ring { position:relative; flex-shrink:0; }
+  .nut-ring svg { transform:rotate(-90deg); }
+  .nut-ring-label {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .nut-ring-num { font-size:16px; font-weight:700; color:var(--ink-primary); }
+  .nut-ring-sub { font-size:10px; color:var(--ink-secondary); }
+  .nut-stats { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .nut-stat { }
+  .nut-stat-label { font-size:11px; color:var(--ink-secondary); }
+  .nut-stat-val { font-size:15px; font-weight:600; color:var(--ink-primary); }
+  .nut-stat-val small { font-size:12px; font-weight:400; color:var(--ink-secondary); }
+
+  /* Recent notes web */
+  .note-web {
+    display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border-hairline);
+  }
+  .note-web:last-child { border:none; }
+  .note-chip-web {
+    padding:2px 8px; border-radius:var(--r-full); font-size:11px; font-weight:500;
+    flex-shrink:0; white-space:nowrap; height:fit-content; margin-top:1px;
+  }
+  .note-content { flex:1; font-size:13px; color:var(--ink-primary); line-height:1.5; }
+  .note-time-web { font-size:11px; color:var(--ink-disabled); flex-shrink:0; white-space:nowrap; padding-top:2px; }
+
+  /* Graph section web */
+  .graph-section { margin-bottom:16px; }
+  .graph-web {
+    background:var(--surface-raised); border-radius:var(--r-xl);
+    box-shadow:var(--shadow-card); padding:18px;
+  }
+  .graph-canvas-web {
+    background: linear-gradient(135deg, rgba(139,92,246,0.03) 0%, rgba(79,127,250,0.03) 100%);
+    border-radius:var(--r-lg); height:220px; position:relative; overflow:hidden;
+    border:1px solid var(--border-hairline);
+  }
+  .gnode {
+    position:absolute; border-radius:var(--r-full);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:600; color:white; cursor:pointer;
+    transition: transform .15s; box-shadow:0 2px 8px rgba(0,0,0,0.15);
+  }
+  .gnode:hover { transform:scale(1.1); }
+  .graph-filter-bar {
+    display:flex; gap:6px; margin-bottom:12px;
+  }
+  .filter-chip {
+    padding:4px 12px; border-radius:var(--r-full); font-size:12px; font-weight:500;
+    cursor:pointer;
+  }
+  .filter-chip.all { background:var(--accent); color:white; }
+  .filter-chip.notes { background:rgba(79,127,250,0.1); color:var(--cat-notes); }
+  .filter-chip.dreams { background:rgba(168,85,247,0.1); color:var(--cat-dreams); }
+  .filter-chip.inactive { background:var(--surface-base); color:var(--ink-secondary); }
+</style>
+</head>
+<body>
+<div style="width:100%">
+  <div class="label">Dashboard Web (PC)</div>
+  <div class="browser-frame">
+    <!-- Browser chrome -->
+    <div class="browser-chrome">
+      <div class="traffic-lights">
+        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin-left:8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="url-bar">nexus.local:3000</div>
+    </div>
+
+    <!-- App -->
+    <div class="app-layout">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-logo">NEX<span>US</span></div>
+
+        <div class="nav-group">
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Dashboard
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Capture</div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Notes
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Dreams
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Track</div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Habits
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Nutrition
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            Workouts
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Organise</div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Calendar
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Idea Graph
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-row">
+            <div class="avatar">M</div>
+            <div>
+              <div class="user-name">Mel</div>
+              <div class="user-sub" style="color:var(--success);font-size:11px">● Synced</div>
+            </div>
+            <div style="margin-left:auto;color:var(--ink-secondary);cursor:pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <div class="main">
+        <div class="main-header">
+          <div>
+            <div class="main-title">Dashboard</div>
+            <div class="main-date">Wednesday, 18 June 2026</div>
+          </div>
+          <div class="main-actions">
+            <div class="btn-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+              Voice
+            </div>
+            <div class="btn-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Quick Capture
+            </div>
+          </div>
+        </div>
+
+        <!-- Card grid -->
+        <div class="card-grid">
+
+          <!-- Habits card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Habits today</span>
+              <span class="card-link">All habits →</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+              <div>
+                <div class="metric-num" style="color:var(--ink-primary)">2<span style="font-size:18px;font-weight:500;color:var(--ink-secondary)">/4</span></div>
+                <div class="metric-label">completed</div>
+              </div>
+              <div style="position:relative;width:52px;height:52px;flex-shrink:0;margin-left:auto">
+                <svg width="52" height="52" viewBox="0 0 52 52" style="transform:rotate(-90deg)">
+                  <circle cx="26" cy="26" r="22" fill="none" stroke="var(--border-hairline)" stroke-width="5"/>
+                  <circle cx="26" cy="26" r="22" fill="none" stroke="var(--cat-habits)" stroke-width="5"
+                    stroke-dasharray="138" stroke-dashoffset="69" stroke-linecap="round"/>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink-primary)">50%</div>
+              </div>
+            </div>
+            <div class="habit-row-web">
+              <div class="h-dot" style="background:var(--cat-habits)"></div>
+              <span class="h-name">Morning run</span>
+              <span class="h-streak">15d</span>
+              <div class="h-check done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+            <div class="habit-row-web">
+              <div class="h-dot" style="background:var(--accent)"></div>
+              <span class="h-name">Read 20 min</span>
+              <span class="h-streak">8d</span>
+              <div class="h-check done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+            <div class="habit-row-web">
+              <div class="h-dot" style="background:var(--cat-dreams)"></div>
+              <span class="h-name">Méditation</span>
+              <span class="h-streak">3d</span>
+              <div class="h-check"></div>
+            </div>
+            <div class="habit-row-web">
+              <div class="h-dot" style="background:var(--warning)"></div>
+              <span class="h-name">Journal</span>
+              <span class="h-streak">22d</span>
+              <div class="h-check"></div>
+            </div>
+          </div>
+
+          <!-- Calendar card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">June 2026</span>
+              <span class="card-link">Calendar →</span>
+            </div>
+            <div class="cal-mini-month">
+              <div class="cal-day-head">M</div><div class="cal-day-head">T</div>
+              <div class="cal-day-head">W</div><div class="cal-day-head">T</div>
+              <div class="cal-day-head">F</div><div class="cal-day-head">S</div>
+              <div class="cal-day-head">S</div>
+              <!-- row 1 -->
+              <div class="cal-day other"></div><div class="cal-day other"></div>
+              <div class="cal-day other"></div><div class="cal-day other"></div>
+              <div class="cal-day other">1</div><div class="cal-day other">2</div>
+              <div class="cal-day other">3</div>
+              <!-- row 2 -->
+              <div class="cal-day">4</div><div class="cal-day">5</div>
+              <div class="cal-day">6</div><div class="cal-day">7</div>
+              <div class="cal-day">8</div><div class="cal-day">9</div>
+              <div class="cal-day">10</div>
+              <!-- row 3 -->
+              <div class="cal-day">11</div><div class="cal-day">12</div>
+              <div class="cal-day">13</div><div class="cal-day has-event">14</div>
+              <div class="cal-day">15</div><div class="cal-day">16</div>
+              <div class="cal-day">17</div>
+              <!-- row 4 -->
+              <div class="cal-day today">18</div><div class="cal-day has-event">19</div>
+              <div class="cal-day">20</div><div class="cal-day">21</div>
+              <div class="cal-day">22</div><div class="cal-day has-event">23</div>
+              <div class="cal-day">24</div>
+              <!-- row 5 -->
+              <div class="cal-day">25</div><div class="cal-day">26</div>
+              <div class="cal-day">27</div><div class="cal-day">28</div>
+              <div class="cal-day">29</div><div class="cal-day">30</div>
+              <div class="cal-day other"></div>
+            </div>
+            <div class="event-list">
+              <div class="event-web">
+                <span class="event-time-web">10:00</span>
+                <span class="event-name-web">Réunion équipe</span>
+              </div>
+              <div class="event-web">
+                <span class="event-time-web">14:30</span>
+                <span class="event-name-web">Dentiste</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nutrition card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Nutrition</span>
+              <span class="card-link">Details →</span>
+            </div>
+            <div class="nutrition-summary-web">
+              <div class="nut-ring">
+                <svg width="72" height="72" viewBox="0 0 72 72">
+                  <circle cx="36" cy="36" r="29" fill="none" stroke="var(--border-hairline)" stroke-width="6"/>
+                  <circle cx="36" cy="36" r="29" fill="none" stroke="var(--cat-nutrition)" stroke-width="6"
+                    stroke-dasharray="182" stroke-dashoffset="69" stroke-linecap="round"/>
+                </svg>
+                <div class="nut-ring-label">
+                  <span class="nut-ring-num">62%</span>
+                  <span class="nut-ring-sub">of goal</span>
+                </div>
+              </div>
+              <div class="nut-stats">
+                <div class="nut-stat">
+                  <div class="nut-stat-label">Eaten</div>
+                  <div class="nut-stat-val">1 247 <small>kcal</small></div>
+                </div>
+                <div class="nut-stat">
+                  <div class="nut-stat-label">Remaining</div>
+                  <div class="nut-stat-val" style="color:var(--cat-nutrition)">753 <small>kcal</small></div>
+                </div>
+                <div class="nut-stat">
+                  <div class="nut-stat-label">Protein</div>
+                  <div class="nut-stat-val">84g <small style="color:var(--ink-secondary)">/ 120g</small></div>
+                </div>
+                <div class="nut-stat">
+                  <div class="nut-stat-label">Carbs</div>
+                  <div class="nut-stat-val">127g <small style="color:var(--ink-secondary)">/ 250g</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent notes card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent notes</span>
+              <span class="card-link">All notes →</span>
+            </div>
+            <div class="note-web">
+              <div class="note-chip-web" style="background:rgba(79,127,250,0.1);color:var(--cat-notes)">idea</div>
+              <div class="note-content">Systèmes distribués et leurs analogies avec les fourmis — la complexité émerge des interactions simples</div>
+              <div class="note-time-web">09:12</div>
+            </div>
+            <div class="note-web">
+              <div class="note-chip-web" style="background:rgba(168,85,247,0.1);color:var(--cat-dreams)">dream</div>
+              <div class="note-content">Le pont qui s'effondre — câbles emmêlés, chute dans le vide, sentiment d'inévitabilité</div>
+              <div class="note-time-web">07:03</div>
+            </div>
+            <div class="note-web">
+              <div class="note-chip-web" style="background:rgba(79,127,250,0.1);color:var(--cat-notes)">reflex</div>
+              <div class="note-content">La complexité est souvent une illusion de maîtrise. Simplicité = confiance.</div>
+              <div class="note-time-web">Hier</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Idea Graph section -->
+        <div class="graph-web">
+          <div class="card-header">
+            <span class="card-title">Idea Graph</span>
+            <span class="card-link">Explore full graph →</span>
+          </div>
+          <div class="graph-filter-bar">
+            <div class="filter-chip all">All</div>
+            <div class="filter-chip notes">Notes</div>
+            <div class="filter-chip dreams">Dreams</div>
+            <div class="filter-chip inactive">Habits</div>
+          </div>
+          <div class="graph-canvas-web">
+            <svg style="position:absolute;inset:0;width:100%;height:100%">
+              <line x1="220" y1="80" x2="380" y2="110" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="380" y1="110" x2="520" y2="60" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="380" y1="110" x2="430" y2="170" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="220" y1="80" x2="150" y2="150" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="150" y1="150" x2="80" y2="110" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="520" y1="60" x2="600" y2="130" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="600" y1="130" x2="680" y2="80" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="430" y1="170" x2="520" y2="180" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="80" y1="110" x2="100" y2="60" stroke="#E5E5EA" stroke-width="1.5"/>
+              <line x1="680" y1="80" x2="720" y2="140" stroke="#E5E5EA" stroke-width="1.5"/>
+            </svg>
+            <!-- Nodes -->
+            <div class="gnode" style="width:48px;height:48px;background:var(--cat-graph);top:56px;left:196px">N</div>
+            <div class="gnode" style="width:60px;height:60px;background:var(--cat-notes);opacity:0.9;top:80px;left:350px">N</div>
+            <div class="gnode" style="width:36px;height:36px;background:var(--cat-dreams);top:42px;left:502px">D</div>
+            <div class="gnode" style="width:32px;height:32px;background:var(--cat-notes);top:154px;left:414px">N</div>
+            <div class="gnode" style="width:36px;height:36px;background:var(--cat-notes);top:132px;left:132px">N</div>
+            <div class="gnode" style="width:28px;height:28px;background:var(--cat-dreams);top:96px;left:66px">D</div>
+            <div class="gnode" style="width:28px;height:28px;background:var(--cat-notes);top:44px;left:86px">N</div>
+            <div class="gnode" style="width:32px;height:32px;background:var(--cat-notes);top:114px;left:584px">N</div>
+            <div class="gnode" style="width:28px;height:28px;background:var(--cat-dreams);top:64px;left(664px;left:664px">D</div>
+            <div class="gnode" style="width:24px;height:24px;background:var(--cat-notes);top:128px;left:708px">N</div>
+            <div class="gnode" style="width:36px;height:36px;background:var(--cat-notes);top:162px;left:504px">N</div>
+            <!-- Selected node highlight -->
+            <div style="position:absolute;top:74px;left:344px;width:72px;height:72px;border-radius:50%;border:2px solid var(--accent);pointer-events:none"></div>
+            <!-- Tooltip -->
+            <div style="position:absolute;top:28px;left:350px;background:var(--ink-primary);color:white;border-radius:var(--r-md);padding:6px 10px;font-size:12px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.2)">
+              "Systèmes distribués…" · 4 connections
+              <div style="position:absolute;bottom:-4px;left:20px;width:8px;height:8px;background:var(--ink-primary);transform:rotate(45deg)"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

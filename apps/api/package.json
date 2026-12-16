@@ -1,0 +1,44 @@
+{
+  "name": "@nexus/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/apps/api/src/main.js",
+    "test": "vitest run",
+    "seed": "tsx ../../infrastructure/scripts/seed.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^9",
+    "@fastify/cors": "^9",
+    "@fastify/jwt": "^8",
+    "@fastify/multipart": "^8.3.1",
+    "@fastify/rate-limit": "^9.1.0",
+    "@nexus/types": "workspace:*",
+    "@prisma/client": "^5",
+    "bullmq": "^5",
+    "fastify": "^4",
+    "fastify-plugin": "^4",
+    "franc-min": "^6",
+    "imapflow": "^2.0.6",
+    "ioredis": "^5",
+    "mailparser": "^3.9.28",
+    "neo4j-driver": "^5",
+    "qrcode": "^1",
+    "speakeasy": "^2",
+    "zod": "^3"
+  },
+  "devDependencies": {
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^20",
+    "@types/qrcode": "^1",
+    "@types/speakeasy": "^2",
+    "prisma": "^5",
+    "tsx": "^4",
+    "typescript": "^5",
+    "vitest": "^1"
+  }
+}

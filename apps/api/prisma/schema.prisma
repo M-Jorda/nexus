@@ -1,0 +1,1269 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("NEXUS_DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  // node:20-alpine ships OpenSSL 3.x (Alpine 3.17+); the default "native"
+  // musl target links against libssl.so.1.1, which no longer exists there.
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+model User {
+  id                 String                @id @default(uuid())
+  // Mel, 2026-10-12: the files passed through NEXUS, a copy always on the PC.
+  storedFiles        StoredFile[]
+  // Mel, 2026-11-05: « Bug et retour » tickets, kept on the server.
+  feedbacks          Feedback[]
+  email              String                @unique
+  passwordHash       String
+  totpSecret         String?
+  totpEnabled        Boolean               @default(false)
+  nutritionTargets   Json?
+  // Self profile (date of birth, height, weight goal, ...) — a single JSON
+  // blob updated wholesale via PUT /users/me/personal-info, same pattern as
+  // nutritionTargets above. Current weight is *not* in here: it's a time
+  // series (WeightLog below), not a single mutable value.
+  personalInfo       Json?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  notes              Note[]
+  dreams             Dream[]
+  habits             Habit[]
+  mealEntries        MealEntry[]
+  workoutLogs        WorkoutLog[]
+  exercises          Exercise[]
+  trainingTombstones TrainingTombstone[]
+  events             Event[]
+  syncOperations     SyncOperation[]
+  people             Person[]
+  mentions           Mention[]
+  weightLogs         WeightLog[]
+  weightPhotos       WeightPhoto[]
+  exercisePhotos     ExercisePhoto[]
+  weightReviews      WeightReview[]
+  energyRatings      EnergyRating[]
+  xpEvents           XpEvent[]
+  weeklyQuests       WeeklyQuest[]
+  chapters           Chapter[]
+  journalEntries     JournalEntry[]
+  journalProfile     JournalProfile?
+  journalWeeks       JournalWeek[]
+  noteGenres         NoteGenre[]
+  dailyActivity      DailyActivity[]
+  watchSessions      WatchSession[]
+  recipes            Recipe[]
+  favoriteFoods      FavoriteFood[]
+  chatQueries        ChatQuery[]
+  tasks              Task[]
+  places             Place[]
+  facts              Fact[]
+  cards              Card[]
+  aiActions          AiAction[]
+  jobApplications    JobApplication[]
+  recipeDrafts       RecipeDraft[]
+  eventMetas         EventMeta[]
+  digests            Digest[]
+  coachAlerts        CoachAlert[]
+  weeklyReviews      WeeklyReview[]
+  examenLogs         ExamenLog[]
+  pendingLearnings   PendingLearning[]
+  battles            Battle[]
+  retreats           Retreat[]
+  pruneKeeps         PruneKeep[]
+  eventCategories    EventCategory[]
+  eventCompletions   EventCompletion[]
+  techLessons        TechLesson[]
+  techProgress       TechConceptProgress[]
+  techQuizzes        TechQuiz[]
+  techTopics         TechTopic[]
+}
+
+model Note {
+  id                   String                   @id @default(uuid())
+  userId               String
+  user                 User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content              String
+  tags                 String[]                 @default([])
+  language             String?
+  embedding            Float[]                  @default([])
+  pendingTranscription Boolean                  @default(false)
+  // Story 17.1/17.2: set once the AI has sorted this note into Items —
+  // makes the sort job idempotent. The note itself is never edited by the AI.
+  sortedAt             DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  // Generated column (GENERATED ALWAYS AS ... STORED, GIN-indexed) — see
+  // migration 20260723_add_fulltext_search. `Unsupported` keeps Prisma
+  // Client from ever trying to read/write it directly; search-service.ts
+  // queries it exclusively via $queryRaw.
+  searchVector         Unsupported("tsvector")?
+  // Mel, 2026-10-05 — the note's place in Esprit: its genre (created by the
+  // AI, confirmed by Mel when new), its importance ('high' to read again,
+  // 'normal', 'app' — written to feed the app, hidden by default), when the
+  // AI classified it, and its proposal while it hesitates
+  // ({ options: genre ids, newGenre: { name, description } | null }).
+  genreId              String?
+  genre                NoteGenre?               @relation(fields: [genreId], references: [id], onDelete: SetNull)
+  importance           String?
+  // Who set it: 'mel' (never overridden by the AI) or 'ai' (2026-10-05).
+  importanceBy         String?
+  classifiedAt         DateTime?
+  genreProposal        Json?
+  // Mel, 2026-10-10 — « archiver des notes qui ne me servent plus »: out of
+  // the list, kept and searchable.
+  archivedAt           DateTime?
+  // Mel, 2026-10-17 — « l'IA la lit et fait une note raccourcie et
+  // explicite »: a fiche the AI wrote (or completed) from Mel's notes — their
+  // ids. Empty for Mel's own notes (each then kept « Pour NEXUS »).
+  sourceIds            String[]                 @default([])
+
+  @@index([userId])
+}
+
+// Mel, 2026-10-05 — the genres Esprit sorts notes into (« vie perso »,
+// « idées de dev »…): written by the AI, a new one only once Mel agrees;
+// renamed, recoloured or merged by Mel. The description tells the AI what
+// belongs there.
+model NoteGenre {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  color       String
+  description String   @default("")
+  // 'proposed' until Mel accepts it (picks it for a note, or accepts the
+  // first set), then 'active'; the AI only files notes into active ones.
+  status      String   @default("active")
+  notes       Note[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, name])
+}
+
+model Dream {
+  id            String                   @id @default(uuid())
+  userId        String
+  user          User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String?
+  narrative     String
+  emotions      String[]                 @default([])
+  symbols       String[]                 @default([])
+  clarityRating Int?
+  embedding     Float[]                  @default([])
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  searchVector  Unsupported("tsvector")?
+
+  @@index([userId])
+}
+
+model Habit {
+  id               String            @id @default(uuid())
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  icon             String
+  colour           String
+  frequency        String
+  // Mel, 2026-10-10 — a socle done N times a week (null: every day).
+  timesPerWeek     Int?
+  archived         Boolean           @default(false)
+  // Epic 21 (La Voie — Terre): a daily foundation habit; autoRule checks it
+  // by itself ("steps": steps ≥ goal, "workout": a set done today).
+  socle            Boolean           @default(false)
+  // Mel, 2026-09-27: required socles make a full day (and the streak);
+  // secondary ones are checked and counted on their own, added or removed at will.
+  socleRequired    Boolean           @default(true)
+  autoRule         String?
+  // Epic 22 (Eau): the minimal version offered after two missed days.
+  minimal          String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  logs             HabitLog[]
+  cards            Card[]
+  pendingLearnings PendingLearning[]
+
+  @@index([userId])
+}
+
+// `date` is date-only (no time-of-day) — a habit is checked off once per
+// calendar day/week, never twice, so the (habitId, date) pair is unique and
+// doubles as the upsert target for POST /habits/:id/log.
+model HabitLog {
+  id        String   @id @default(uuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId    String
+  date      DateTime @db.Date
+  completed Boolean
+  createdAt DateTime @default(now())
+
+  @@unique([habitId, date])
+  @@index([habitId])
+}
+
+model MealEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  mealType  String
+  food      String
+  calories  Float
+  protein   Float
+  carbs     Float
+  fat       Float
+  quantity  Float
+  unit      String
+  // Mel, 2026-10-05: estimated by the AI from a photo of a dish (not
+  // weighed) — shown « ≈ ».
+  estimated Boolean  @default(false)
+  // Mel, 2026-11-30: when it was eaten, "HH:mm" local — the time it was
+  // added, changeable. Null on older rows (createdAt's time then).
+  time      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+// Epic 12 training domain (architecture.md "Training domain"): a session is
+// WorkoutLog -> ordered WorkoutExercise -> ordered WorkoutSet, each exercise
+// pointing at a per-user catalog Exercise. Replaced the summary-per-exercise
+// ExerciseSet model of Stories 6.2/6.5.
+enum ExerciseTrackingType {
+  WEIGHT_REPS
+  BODYWEIGHT_REPS
+  DURATION
+  DISTANCE
+}
+
+// Per-user rows (not global rows with a NULL userId) so the unique constraint
+// stays simple and Mel can rename/archive seeded entries. Seeded lazily by
+// exercise-service.ts::list.
+model Exercise {
+  id               String               @id @default(uuid())
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  // Uniqueness key: NFC-normalized, lower-cased name. Enforced by the DB (not
+  // a case-insensitive pre-check) so "Squat" / "squat" / an NFD "Développé"
+  // can never coexist — not via the lazy seed, not via concurrent requests.
+  // Computed in exercise-service.ts::toNameKey.
+  nameKey          String
+  trackingType     ExerciseTrackingType
+  restSeconds      Int?
+  isSeeded         Boolean              @default(false)
+  // Mel, 2026-10-06: the muscles it works (AI, corrected by Mel) and the AI
+  // coach's last word on it — @nexus/types ExerciseMuscles / ExerciseCoach.
+  muscles          Json?
+  coach            Json?
+  // Mel, 2026-10-23: what Mel explained to the coach (ExerciseCoachNote[]).
+  coachNotes       Json?
+  // Story 32.1: equipment, load unit, default sets/reps, favourite
+  // (@nexus/types ExerciseSettings).
+  settings         Json?
+  archivedAt       DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  workoutExercises WorkoutExercise[]
+  photo            ExercisePhoto?
+
+  @@unique([userId, nameKey])
+  @@index([userId])
+}
+
+// Story 30.4 — Mel's own photo of an exercise the catalogue doesn't have:
+// taken on the phone, kept there and copied here
+// (uploads/exercise-photos/<id><ext>). One per exercise.
+model ExercisePhoto {
+  id         String   @id
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId String   @unique
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  fileName   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model WorkoutLog {
+  id              String            @id @default(uuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date            DateTime          @db.Date
+  name            String
+  startedAt       DateTime?
+  endedAt         DateTime?
+  note            String?
+  perceivedEffort Int?
+  // Soreness felt afterwards (0–3) and where (free text), filled the next day.
+  soreness        Int?
+  sorenessNote    String?
+  // Mel, 2026-09-28 — the watch's heart rate during the session (Health
+  // Connect, pushed by the phone): weighs the session's calories.
+  avgHeartRate    Int?
+  maxHeartRate    Int?
+  // Mel, 2026-10-06: the AI coach's reading of the session's muscle balance.
+  coachReview     Json?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  exercises       WorkoutExercise[]
+
+  @@index([userId])
+}
+
+model WorkoutExercise {
+  id           String       @id @default(uuid())
+  workoutLogId String
+  workoutLog   WorkoutLog   @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
+  exerciseId   String
+  // NoAction, not Restrict: deleting a User cascades to both its Exercises and
+  // its WorkoutLogs (-> these rows). RESTRICT is checked per row immediately
+  // and would abort the user deletion if Exercise rows were reached first;
+  // NO ACTION is checked at end of statement, after the cascade has removed
+  // these rows too.
+  exercise     Exercise     @relation(fields: [exerciseId], references: [id], onDelete: NoAction)
+  position     Int
+  note         String?
+  // Mel, 2026-10-06 — entries sharing a supersetId (next to each other) are
+  // one superset; restSeconds is this entry's own rest inside it.
+  supersetId   String?
+  restSeconds  Int?
+  // Story 30.2 — the part of the session (@nexus/types session-sections.ts);
+  // null: the main one.
+  section      String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  sets         WorkoutSet[]
+
+  @@index([workoutLogId])
+  @@index([exerciseId])
+}
+
+// Story 12.3: every workout_log / workout_exercise / workout_set deleted
+// server-side (web DELETE, a web full-tree PUT dropping a row, a sync delete)
+// leaves a tombstone, so the phone's still-pending edits of that row — or of
+// its children — are answered ENTITY_DELETED / PARENT_DELETED instead of
+// resurrecting it (upsert) or failing PARENT_NOT_FOUND forever.
+model TrainingTombstone {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entityType String
+  entityId   String
+  deletedAt  DateTime @default(now())
+
+  @@unique([entityType, entityId])
+  @@index([userId])
+}
+
+// Which metric columns are meaningful depends on the exercise's trackingType
+// (lib/workout-set-rules.ts). completedAt null = planned set pre-filled by
+// "Refaire", not performed — excluded from progression and the dashboard.
+model WorkoutSet {
+  id                String          @id @default(uuid())
+  workoutExerciseId String
+  workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  position          Int
+  reps              Int?
+  weightKg          Float?
+  durationSec       Int?
+  distanceM         Float?
+  elevationM        Float?
+  rpe               Int?
+  // Mel, 2026-10-23: « Tempo 3-2-1 », « 1½ »… harder without more reps; null: normal.
+  variant           String?
+  // Story 30.2: a skill's best hold, in seconds.
+  holdSec           Int?
+  completedAt       DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([workoutExerciseId])
+}
+
+// `startTime`/`endTime` are free-form "HH:mm" strings (not DateTime) —
+// matches packages/types Event.startTime/endTime and lets an all-day event
+// simply omit them without a sentinel time value.
+model Event {
+  id               String            @id @default(uuid())
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  date             DateTime          @db.Date
+  startTime        String?
+  endTime          String?
+  description      String?
+  allDay           Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  meta             EventMeta?
+  // Mel, 2026-09-27 — the calendar's rules (packages/types/src/calendar.ts):
+  // event | task | workout | birthday | deadline | absence.
+  kind             String            @default("event")
+  // Inclusive last day of a multi-day event.
+  endDate          DateTime?         @db.Date
+  // weekly (on recurrenceDays, ISO 1 = Monday) | monthly | yearly.
+  recurrence       String?
+  recurrenceDays   Int[]             @default([])
+  recurrenceUntil  DateTime?         @db.Date
+  // 0 normal, 1 important, 2 critique.
+  priority         Int               @default(0)
+  // Checked by synced data: workout | steps | weighIn | meals | examen.
+  autoRule         String?
+  remindDaysBefore Int?
+  // Story 32.2: where it happens (free text).
+  place            String?
+  categoryId       String?
+  category         EventCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  completions      EventCompletion[]
+
+  @@index([userId, date])
+}
+
+// Mel, 2026-09-27 — a domain and its colour (Sport, 42 / Travail, ...).
+model EventCategory {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  color     String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events    Event[]
+
+  @@index([userId])
+}
+
+// One occurrence of an event checked by hand (auto ones are computed).
+model EventCompletion {
+  id        String   @id @default(uuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, date])
+  @@index([userId, date])
+}
+
+model Person {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  photoUrl     String?
+  relationType String?
+  note         String?
+  links        Json?
+  // Story 17.1: "MM-DD" — a yearly reminder (FR-35, FR-40).
+  birthday     String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  mentions     Mention[]
+  facts        Fact[]
+  cards        Card[]
+
+  @@index([userId])
+}
+
+// `entryType`/`entryId` is a deliberate polymorphic soft reference (Note |
+// Dream | Event), not a Prisma relation — a Mention cannot point at three
+// different tables with one FK. This is also why deleting a Person leaves
+// the Entries that mentioned them unaffected (AC3): nothing points from the
+// Entry side back to Person. `userId` is stored directly (same dual
+// habitId/userId pattern as HabitLog) so ownership checks on
+// DELETE /mentions/:id don't require a join through Person.
+model Mention {
+  id        String   @id @default(uuid())
+  personId  String
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryType String
+  entryId   String
+  createdAt DateTime @default(now())
+
+  @@unique([personId, entryType, entryId])
+  @@index([personId])
+}
+
+// Append-only, unlike HabitLog — a weigh-in never overwrites an earlier one,
+// even same-day, so the full history is always available for the weight
+// evolution chart. Ordered for display by (date, createdAt).
+model WeightLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  weightKg  Float
+  // "manual" (typed) or "healthconnect" (a connected scale, Story 13.2): a
+  // synced weigh-in never duplicates or overwrites a manual one that day.
+  source    String   @default("manual")
+  // Mel, 2026-10-04: the waist, taken with the weigh-in (optional).
+  waistCm   Float?
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+// Mel, 2026-10-04 — progress photos, on a weigh-in's day: taken on the phone,
+// kept there and copied here (uploads/weight-photos/<id><ext>).
+model WeightPhoto {
+  id          String   @id
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  weightLogId String?
+  fileName    String
+  createdAt   DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+// Story 10.2: audit trail + idempotency ledger for POST /api/v1/sync. Every
+// processed operation (success or failure) is recorded here, keyed by the
+// client-generated `idempotencyKey` — a retried request with the same key
+// short-circuits to the stored result instead of reapplying the operation.
+model SyncOperation {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  idempotencyKey  String   @unique
+  operationType   String
+  entityType      String
+  entityId        String
+  payload         Json
+  clientTimestamp DateTime
+  success         Boolean
+  error           String?
+  processedAt     DateTime @default(now())
+
+  // Last-write-wins conflict resolution (AC3) looks up the most recent
+  // successful operation for a given entity, ordered by clientTimestamp.
+  @@index([userId, entityType, entityId, clientTimestamp])
+}
+
+// RAG chat on Notes/Dreams. Mirrors Note.pendingTranscription's shape: the
+// row is created immediately (status "pending"), a worker fills in
+// answer/sources/status later — ARCH-9 forbids calling Ollama from a route
+// handler (architecture.md: "Background job system required; neither can
+// block request handlers"), so this can't just be a synchronous request.
+model ChatQuery {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question  String
+  answer    String?
+  // [{ id, type: "note"|"dream", label, score }] — the retrieved context the
+  // answer was generated from, so the UI can link back to source entries.
+  sources   Json?
+  status    String   @default("pending")
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+// Generic (raw) foods from the ANSES CIQUAL 2020 table (Licence Ouverte /
+// Etalab 2.0 — "Anses. 2020. Table de composition nutritionnelle des aliments
+// Ciqual"), searched before Open Food Facts' packaged products. Values per
+// 100 g; energy computed with the EU 1169/2011 factors where CIQUAL has none.
+// Loaded by migration 20260924100000_ciqual_foods; read-only.
+model CiqualFood {
+  code     Int    @id
+  name     String
+  // Lower-case, accent-free name: "pates" finds "Pâtes".
+  nameKey  String
+  calories Float
+  protein  Float
+  carbs    Float
+  fat      Float
+}
+
+// Story 13.1: one day of watch activity, pushed by the phone from Android
+// Health Connect (Story 13.2) — re-pushed days replace the previous values.
+model DailyActivity {
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date              DateTime @db.Date
+  steps             Int?
+  activeKcal        Float?
+  // Watches that only publish total calories (Mi Fitness, Zepp): the model
+  // derives the active part as total − resting.
+  totalKcal         Float?
+  restingHeartRate  Int?
+  sleepMinutes      Int?
+  // Mel, 2026-09-30 — the rest of what the watch publishes: distance and
+  // metres climbed, the night's stages, its blood oxygen (%).
+  distanceM         Float?
+  elevationM        Float?
+  deepSleepMinutes  Int?
+  remSleepMinutes   Int?
+  lightSleepMinutes Int?
+  awakeMinutes      Int?
+  spo2Avg           Float?
+  spo2Min           Float?
+  updatedAt         DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+// Mel, 2026-09-30 — a workout the watch recorded itself (a walk, a run, a
+// ride), pushed by the phone; its id is Health Connect's. linkedWorkoutId:
+// the NEXUS session it covers (counted once, as that session).
+model WatchSession {
+  id              String   @id
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date            DateTime @db.Date
+  startAt         DateTime
+  endAt           DateTime
+  kind            String
+  exerciseType    Int
+  title           String?
+  source          String?
+  avgHeartRate    Int?
+  maxHeartRate    Int?
+  distanceM       Float?
+  elevationM      Float?
+  activeKcal      Float?
+  steps           Int?
+  linkedWorkoutId String?
+  // [{ lat, lng, alt? }], simplified on the phone; null until read.
+  route           Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, date])
+}
+
+// Epic 14 — Mel's recipes, reused when adding a meal (per portion). A
+// non-favorite recipe is deleted after 10 days without use (lastUsedAt,
+// bumped on each use); favorites stay until unfavorited.
+model Recipe {
+  id          String             @id @default(uuid())
+  userId      String
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  portions    Int
+  favorite    Boolean            @default(false)
+  lastUsedAt  DateTime           @default(now())
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  ingredients RecipeIngredient[]
+
+  @@index([userId])
+}
+
+// Mel, 2026-09-29 — a food kept in favorites (from the ingredient search or a
+// scanned barcode), with its values per 100 g as returned then. One per name.
+model FavoriteFood {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  calories  Float
+  protein   Float
+  carbs     Float
+  fat       Float
+  source    String?
+  // Mel, 2026-11-12: a product's own serving (« barre », 21.5 g).
+  servingLabel String?
+  servingGrams Float?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+// One ingredient: grams used and its values per 100 g (as returned by the
+// ingredient search — CIQUAL / Open Food Facts — or typed).
+model RecipeIngredient {
+  id       String @id @default(uuid())
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  position Int
+  name     String
+  grams    Float
+  calories Float
+  protein  Float
+  carbs    Float
+  fat      Float
+
+  @@index([recipeId])
+}
+
+// ── Epic 17: Mémoire (PRD §4.11) ─────────────────────────────────────────
+// Items come from Mel ("user") or from the AI sorting a note ("ai");
+// sourceNoteId points back at the dictation/note they came from (kept even
+// if the note is later deleted — the Item stays, the link just 404s).
+
+model Task {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  dueDate      DateTime? @db.Date
+  // "HH:MM" when a time was said; null → notified 18:00 the day before and
+  // 09:00 on the day (Mel, 2026-09-25).
+  dueTime      String?
+  doneAt       DateTime?
+  origin       String    @default("user")
+  sourceNoteId String?
+  // Epic 23 (Feu): a step of the battle it serves.
+  battleId     String?
+  battle       Battle?   @relation(fields: [battleId], references: [id], onDelete: SetNull)
+  // Mel, 2026-10-10: a project's steps in the order Mel dragged them.
+  position     Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([battleId])
+}
+
+model Place {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  address      String?
+  note         String?
+  origin       String   @default("user")
+  sourceNoteId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  facts        Fact[]
+
+  @@index([userId])
+}
+
+// A short fact about exactly one Person or one Place.
+model Fact {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  personId     String?
+  person       Person?  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  placeId      String?
+  place        Place?   @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  text         String
+  origin       String   @default("user")
+  sourceNoteId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@index([personId])
+  @@index([placeId])
+}
+
+// kind "notion" (something learned) or "stumble" (a coding problem:
+// problem / fix / project, context "school" or "work").
+model Card {
+  id            String          @id @default(uuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind          String
+  title         String
+  body          String
+  problem       String?
+  fix           String?
+  project       String?
+  context       String?
+  // Story 18.1: a notion Mel stumbled on during this application's interview.
+  applicationId String?
+  application   JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  // Epic 22 (Eau): what Mel learnt for this socle (chess, crochet…).
+  habitId       String?
+  habit         Habit?          @relation(fields: [habitId], references: [id], onDelete: SetNull)
+  // Epic 24 (Vent): the other school it came from — a book, a video, an
+  // article, someone (then linked to the person).
+  source        String?
+  personId      String?
+  person        Person?         @relation(fields: [personId], references: [id], onDelete: SetNull)
+  // Story 18.2: last time Mel marked it revised (the "à revoir" tile).
+  reviewedAt    DateTime?
+  origin        String          @default("user")
+  sourceNoteId  String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([userId])
+  @@index([applicationId])
+  @@index([habitId])
+  @@index([personId])
+}
+
+// "Ce que l'IA a fait" (FR-42). One row per AI write; `snapshot` holds what
+// undo needs for a change to an existing row (e.g. a Person's birthday
+// before). status: applied | undone | pending_confirmation | refused.
+model AiAction {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceNoteId String?
+  action       String
+  entityType   String
+  entityId     String
+  summary      String
+  snapshot     Json?
+  status       String    @default("applied")
+  undoneAt     DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// ── Epic 18 ──────────────────────────────────────────────────────────────
+
+// FR-37: status applied | interview | offer | rejected.
+model JobApplication {
+  id           String         @id @default(uuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company      String
+  role         String?
+  status       String         @default("applied")
+  appliedAt    DateTime?      @db.Date
+  notes        String?
+  origin       String         @default("user")
+  sourceNoteId String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  interviews   JobInterview[]
+  cards        Card[]
+
+  @@index([userId])
+}
+
+model JobInterview {
+  id            String         @id @default(uuid())
+  applicationId String
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  date          DateTime?      @db.Date
+  notes         String?
+  sourceNoteId  String?
+  createdAt     DateTime       @default(now())
+
+  @@index([applicationId])
+}
+
+// FR-38: a recipe the AI heard, waiting for Mel's review. `ingredients` is a
+// JSON array of { name, grams, match: { name, calories, protein, carbs, fat }
+// | null } — values per 100 g from CIQUAL; null = not found, Mel picks one.
+model RecipeDraft {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  portions     Int      @default(1)
+  ingredients  Json
+  origin       String   @default("ai")
+  sourceNoteId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// FR-39: what kind of Event this is — kept on the server (the phone's
+// offline Event table is untouched). kind: interview | correction | null;
+// source: rule (inferred from the title) | user (Mel corrected it).
+model EventMeta {
+  eventId   String   @id
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String?
+  source    String   @default("rule")
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ── Epic 19 (FR-43) ──────────────────────────────────────────────────────
+// One per e-mail (messageId), day = the Paris day it arrived. `articles`:
+// JSON array of { title, url, source, keptCardId | null }.
+model Digest {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId  String   @unique
+  day        String
+  subject    String
+  receivedAt DateTime
+  articles   Json
+  createdAt  DateTime @default(now())
+
+  @@index([userId, day])
+}
+
+// ── Epic 20 — the coach (FR-44 … FR-46) ──────────────────────────────────
+// kind: protein_low | calories_high | no_workout | weight_flat | sleep_short
+// | note_link. day = the Paris day it was raised.
+model CoachAlert {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         String
+  day          String
+  title        String
+  body         String
+  sourceNoteId String?
+  dismissedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// content: { title, wins: string[], improve, tip, motivation, stats }.
+model WeeklyReview {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart String
+  content   Json
+  createdAt DateTime @default(now())
+
+  @@unique([userId, weekStart])
+}
+
+// ── Epic 21 — La Voie, la Terre ──────────────────────────────────────────
+// The evening review ("examen du soir"): one per Paris day, linked to the
+// dictated note that holds it.
+model ExamenLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  noteId    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+}
+
+// Epic 22 (Eau): a learning dictated from a socle, waiting for the AI sort
+// of its note — the sort files its notions under the socle, then drops it.
+model PendingLearning {
+  noteId    String   @id
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+// Epic 23 (La Voie — Feu): one objective with a deadline, fought through
+// its tasks. One active at a time; won or abandoned when it ends.
+model Battle {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  deadline   DateTime  @db.Date
+  status     String    @default("active")
+  finishedAt DateTime?
+  // Mel, 2026-10-10 — Cap, « Mes projets »: why it matters, and the reward
+  // waiting at the end.
+  why        String?
+  reward     String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  tasks      Task[]
+
+  @@index([userId, status])
+}
+
+// Epic 25 (La Voie — Vide): the monthly retreat, linking the four rings.
+model Retreat {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month     String // YYYY-MM, the month looked back on
+  content   Json
+  createdAt DateTime @default(now())
+
+  @@unique([userId, month])
+}
+
+// Epic 25: "garder" on a let-go suggestion hides it until `until`.
+model PruneKeep {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entityType String
+  entityId   String
+  until      DateTime
+
+  @@unique([userId, entityType, entityId])
+}
+
+// Mel, 2026-09-28 — the evening tech lesson (learning-service.ts): NEXUS
+// explained, one concept a day from data/tech-curriculum.ts.
+model TechLesson {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId    String
+  // Depth taught: the concept's level, one more each time it comes back.
+  level        Int
+  date         DateTime  @db.Date
+  // { en, fr: { title, body }, terms: [...keys], questions: [...] }
+  content      Json
+  readAt       DateTime?
+  // Mel, 2026-09-30 — the evening tag: 'known' (a new concept follows at
+  // once), 'some' or 'new'; and the evening QCM's score.
+  familiarity  String?
+  eveningRight Int?
+  eveningTotal Int?
+  createdAt    DateTime  @default(now())
+
+  // Several a day since 2026-09-30: a concept already known is replaced.
+  @@index([userId, date])
+  @@index([userId, conceptId])
+}
+
+// Where a concept stands: learning (until a quiz is passed), validated
+// (back in ~2.5 months), acquired (back in about a year).
+model TechConceptProgress {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId    String
+  stage        String    @default("learning")
+  level        Int       @default(1)
+  nextReviewAt DateTime? @db.Date
+  passes       Int       @default(0)
+  fails        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, conceptId])
+}
+
+// The Sunday quiz on the week's lessons (and what was missed before).
+model TechQuiz {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        String    @default("weekly")
+  periodStart DateTime  @db.Date
+  questions   Json
+  answers     Json?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([userId, kind, periodStart])
+}
+
+// The glossary behind the lessons' tappable terms: shared, not personal.
+model TechTerm {
+  // The English term, lower-cased.
+  key          String   @id
+  en           String
+  fr           String
+  es           String
+  definitionEn String
+  definitionFr String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Mel, 2026-09-28 — a topic of the month, chosen by Mel once 75% of NEXUS is
+// validated; its syllabus written by Gemini: [{ id, title, domain, level,
+// requires, hook }], ids prefixed with the month ("2026-10:tcp-handshake").
+model TechTopic {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  // "YYYY-MM": one topic a month.
+  month     String
+  concepts  Json
+  createdAt DateTime @default(now())
+
+  @@unique([userId, month])
+}
+
+// Mel, 2026-10-04 — the Sunday review: one per week (its Sunday), the
+// analysis, the AI's words, and Mel's decision on the proposal.
+model WeightReview {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekEnd   DateTime @db.Date
+  analysis  Json
+  summary   String
+  decision  String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, weekEnd])
+}
+
+// Mel, 2026-10-04 — the evening's felt energy (1–5) and the morning's
+// forecast, one per day; synced like the phone's other tables.
+model EnergyRating {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  rating    Int
+  forecast  Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+// Story 31.1 — the journey's ledger: one gain per action (source, sourceId),
+// computed on the phone by its scanner and synced like the phone's other
+// tables. Levels, titles and totals are derived from these rows, never stored.
+model XpEvent {
+  id           String   @id
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day          DateTime @db.Date
+  ring         String
+  source       String
+  sourceId     String
+  amount       Int
+  proof        String
+  rulesVersion Int
+  legacy       Boolean  @default(false)
+  // Story 31.3: the streak's bonus in percent, frozen when the event was earned.
+  bonusPct     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, source, sourceId])
+  @@index([userId, day])
+}
+
+// Story 31.4 — the quest Mel accepted for one week (Monday to Sunday): the goals
+// kept as JSON [{kind, target, ring, ref?}], never the progress (derived from the
+// ledger each time). One per (user, week). `bonusXp` is what the result paid.
+model WeeklyQuest {
+  id         String    @id
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart  DateTime  @db.Date
+  goals      Json
+  status     String    @default("open")
+  bonusXp    Int       @default(0)
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, weekStart])
+}
+
+// Story 31.5 — the weekly chapter of the adventure (the journal of chapters): one
+// per (user, Monday), written once on the phone by Gemini or by the template, never
+// rewritten. `facts` is the JSON object it was written from.
+model Chapter {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart DateTime @db.Date
+  text      String
+  origin    String
+  regionId  String
+  facts     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, weekStart])
+}
+
+// Mel, 2026-10-06 — the journal: one page a day (the guided questions and
+// their answers, free writing, the mood — the evening examen sets it too),
+// synced from the phone. Only the PC's Claude reads it (never Gemini).
+model JournalEntry {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  // 1–5 (😣 … 😄).
+  mood      Int?
+  // [{ question, answer }]
+  answers   Json?
+  content   String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+// What the PC's Claude knows of Mel from the journal — readable and
+// correctable by Mel.
+model JournalProfile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  updatedAt DateTime @updatedAt
+}
+
+// The Sunday summary of a week (Monday's date).
+model JournalWeek {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart DateTime @db.Date
+  summary   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, weekStart])
+}
+
+// Mel, 2026-10-12 — « tous les fichiers passés seront lus et alimenteront
+// l'app, mais je veux garder une copie sur le PC, toujours »: a file sent
+// from the phone (joined to the assistant, shared to NEXUS) or dropped on
+// the web page, kept under files/ on the PC (lib/stored-files.ts). The AI
+// reads it (here, or already on the phone) and its note « Pour NEXUS »
+// sums it up — the sort then files what it says.
+model StoredFile {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  mimeType  String
+  size      Int
+  // 'phone' | 'web'
+  source    String
+  noteId    String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Mel, 2026-11-05 — « fais les tickets sur le serveur »: what a user sends
+// from « Bug et retour » (the phone's details with it when they let them
+// go). Read by the owner's account only; gone with the account (RGPD). A
+// ticket sent logged out has no user.
+model Feedback {
+  id        String    @id @default(uuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // 'bug' | 'idea' | 'other'
+  kind      String
+  message   String
+  // « NEXUS 1.0.0 (alpha) · fr · kg · Android 14 · … » (null: not shared)
+  info      String?
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([createdAt])
+}

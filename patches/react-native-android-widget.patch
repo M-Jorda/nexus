@@ -1,0 +1,191 @@
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+index a7079f9e086566caaf1a249a4c2093ed2e2fbc62..b9bfe38fc5c91ba3143b5e4d63133559e71e3396 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+@@ -1,5 +1,6 @@
+ package com.reactnativeandroidwidget;
+ 
++import android.util.Log;
+ import android.app.PendingIntent;
+ import android.appwidget.AppWidgetManager;
+ import android.content.ComponentName;
+@@ -60,6 +61,7 @@ public class RNWidget {
+     }
+ 
+     public void drawWidget(int widgetId) throws Exception {
++        long t0 = android.os.SystemClock.uptimeMillis();
+         ReadableMap light = config.getMap("light");
+         ReadableMap dark = config.getMap("dark");
+ 
+@@ -73,8 +75,12 @@ public class RNWidget {
+             RNWidgetUtil.getWidgetHeight(appContext, widgetId)
+         );
+ 
++        long t1 = android.os.SystemClock.uptimeMillis();
+         Bitmap bitmap = drawViewToBitmap(widgetWithViews.getRootView());
++        long t2 = android.os.SystemClock.uptimeMillis();
+         Uri bitmapUri = saveBitmapToDisk(widgetId, "light", bitmap);
++        Log.i("NEXUSWidget", "draw " + widgetName + " light: build " + (t1 - t0) + " ms, bitmap " + (t2 - t1)
++            + " ms (" + bitmap.getWidth() + "x" + bitmap.getHeight() + "), encode " + (android.os.SystemClock.uptimeMillis() - t2) + " ms");
+         remoteWidgetView.setImageViewUri(R.id.rn_widget_image_light, bitmapUri);
+ 
+         if (widgetWithViews.getRootAccessibilityLabel() != null) {
+@@ -89,8 +95,10 @@ public class RNWidget {
+                 RNWidgetUtil.getWidgetHeight(appContext, widgetId)
+             );
+ 
++            long d1 = android.os.SystemClock.uptimeMillis();
+             Bitmap darkBitmap = drawViewToBitmap(darkWidgetWithViews.getRootView());
+             Uri darkBitmapUri = saveBitmapToDisk(widgetId, "dark", darkBitmap);
++            Log.i("NEXUSWidget", "draw " + widgetName + " dark (both variants): " + (android.os.SystemClock.uptimeMillis() - d1) + " ms after build");
+             remoteWidgetView.setImageViewUri(R.id.rn_widget_image_dark, darkBitmapUri);
+ 
+             List<CollectionView> lightCollectionViews = widgetWithViews.getCollectionViews();
+@@ -116,8 +124,11 @@ public class RNWidget {
+         }
+         addCollectionViews(widgetId, remoteWidgetView, widgetWithViews);
+ 
++        long t3 = android.os.SystemClock.uptimeMillis();
+         AppWidgetManager.getInstance(appContext)
+             .updateAppWidget(widgetId, remoteWidgetView);
++        Log.i("NEXUSWidget", "draw " + widgetName + " total " + (android.os.SystemClock.uptimeMillis() - t0)
++            + " ms (update " + (android.os.SystemClock.uptimeMillis() - t3) + " ms) at " + android.os.SystemClock.uptimeMillis());
+     }
+ 
+     public WritableMap createPreview(int width, int height) throws Exception {
+@@ -152,7 +163,15 @@ public class RNWidget {
+     }
+ 
+     @RequiresApi(Build.VERSION_CODES.N)
++    // NEXUS (2026-09-30): read once per draw, not once per clickable area
++    // (each read asks the system).
++    private int widgetWidthPx;
++    private int clickIndex;
++
+     private void addClickableAreas(int widgetId, RemoteViews remoteWidgetView, WidgetWithViews widgetWithViews) {
++        long start = android.os.SystemClock.uptimeMillis();
++        widgetWidthPx = RNWidgetUtil.dpToPx(appContext, RNWidgetUtil.getWidgetWidth(appContext, widgetId));
++        clickIndex = 0;
+         remoteWidgetView.removeAllViews(R.id.rn_widget_clickable_container);
+         ViewGroup rootView = (ViewGroup) widgetWithViews.getRootView();
+         List<ClickableView> clickableViews = widgetWithViews.getClickableViews();
+@@ -160,6 +179,8 @@ public class RNWidget {
+             ClickableView clickableView = clickableViews.get(i);
+             addClickableArea(remoteWidgetView, rootView, clickableView, widgetId);
+         }
++        Log.i("NEXUSWidget", "clickable areas " + widgetName + ": " + clickableViews.size() + " in "
++            + (android.os.SystemClock.uptimeMillis() - start) + " ms");
+     }
+ 
+     @RequiresApi(Build.VERSION_CODES.N)
+@@ -174,7 +195,7 @@ public class RNWidget {
+             R.id.rn_widget_clickable_positioner,
+             offsetViewBounds.left,
+             offsetViewBounds.top,
+-            RNWidgetUtil.dpToPx(appContext, RNWidgetUtil.getWidgetWidth(appContext, widgetId)) - offsetViewBounds.right,
++            widgetWidthPx - offsetViewBounds.right,
+             0
+         );
+ 
+@@ -205,11 +226,14 @@ public class RNWidget {
+         intent.putExtra("widgetId", id);
+         intent.putExtra("clickAction", clickableView.getClickAction());
+         intent.putExtra("clickActionData", Arguments.toBundle(clickableView.getClickActionData()));
++        // NEXUS (2026-09-30): one stable request code per widget and area,
++        // updated in place — the time-based codes left a new set of pending
++        // intents in the system at every draw.
+         PendingIntent pendingIntent = PendingIntent.getBroadcast(
+             appContext,
+-            (int) System.currentTimeMillis(),
++            id * 1000 + (clickIndex++ % 1000),
+             intent,
+-            PendingIntent.FLAG_CANCEL_CURRENT
++            PendingIntent.FLAG_UPDATE_CURRENT
+                 | PendingIntent.FLAG_MUTABLE
+         );
+         widgetView.setOnClickPendingIntent(button, pendingIntent);
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+index 0f963f0303eb70bb814dcab50f821036929ebed2..8a67e1dcc8036100447edba2c796d5e3c90a7e8b 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+@@ -94,7 +94,13 @@ public class RNWidgetImageProvider extends ContentProvider {
+         FileOutputStream fos = null;
+         try {
+             fos = new FileOutputStream(file);
+-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
++            // NEXUS (2026-10-01): lossless WebP at its lowest effort encodes the
++            // widget's image much faster than PNG (the launcher decodes either).
++            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
++                bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSLESS, 0, fos);
++            } else {
++                bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
++            }
+         } catch (Exception e) {
+             e.printStackTrace();
+         } finally {
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+index 647d8f43d744d1e4b6a9c66de2d6a7f6861cbe04..2b1b3fb0dbb7c30e2bf58f527f76f871fe6ddbc6 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+@@ -1,5 +1,6 @@
+ package com.reactnativeandroidwidget;
+ 
++import android.util.Log;
+ import android.appwidget.AppWidgetManager;
+ import android.appwidget.AppWidgetProvider;
+ import android.content.Context;
+@@ -42,6 +43,8 @@ public class RNWidgetProvider extends AppWidgetProvider {
+ 
+     @Override
+     public void onReceive(final Context context, final Intent incomingIntent) {
++        // NEXUS (2026-09-30): the widget's timings, readable with logcat in release.
++        Log.i("NEXUSWidget", "receive " + incomingIntent.getAction() + " at " + android.os.SystemClock.uptimeMillis());
+         super.onReceive(context, incomingIntent);
+ 
+         if (!incomingIntent.getAction().startsWith(context.getPackageName() + ".WIDGET")) {
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java
+index a057c09736ee40464ca7d9d618079114bdd5518c..2356deaa06ef44fa073f9a85448c19a2a85a2100 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetUtil.java
+@@ -87,7 +87,21 @@ public class RNWidgetUtil {
+         return AppWidgetManager.getInstance(context).getAppWidgetIds(name);
+     }
+ 
++    // NEXUS (2026-09-30): getInstalledProviders() brings back every widget of
++    // every app on the phone; it was called for each clickable area of each
++    // draw (~50 for the calendar: over a second). An app's providers never
++    // change while it runs.
++    private static final java.util.Map<String, String> providerClassNames = new java.util.concurrent.ConcurrentHashMap<>();
++
+     public static String getWidgetProviderClassName(Context context, String widgetName) {
++        String cached = providerClassNames.get(widgetName);
++        if (cached != null) return cached;
++        String found = findWidgetProviderClassName(context, widgetName);
++        if (found != null) providerClassNames.put(widgetName, found);
++        return found;
++    }
++
++    private static String findWidgetProviderClassName(Context context, String widgetName) {
+         List<AppWidgetProviderInfo> installedProviders = AppWidgetManager.getInstance(context).getInstalledProviders();
+ 
+         for (AppWidgetProviderInfo providerInfo : installedProviders) {
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java b/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
+index 867f716191d66ff4750b8101c2e317fb27d851c8..72ca0e7f2145caa959d30c10dbbe7e3fe564b931 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
+@@ -23,6 +23,7 @@
+ // https://github.com/wjaykim/react-native-headless-task-worker
+ package com.reactnativeandroidwidget.oss;
+ 
++import android.util.Log;
+ import android.content.Context;
+ 
+ import androidx.annotation.NonNull;
+@@ -55,6 +56,7 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+     @NonNull
+     @Override
+     public ListenableFuture<Result> startWork() {
++        Log.i("NEXUSWidget", "worker start at " + android.os.SystemClock.uptimeMillis());
+         return CallbackToFutureAdapter.getFuture(completer -> {
+             HeadlessJsTaskConfig taskConfig = this.getTaskConfig(this.getInputData());
+             mCompleter = completer;

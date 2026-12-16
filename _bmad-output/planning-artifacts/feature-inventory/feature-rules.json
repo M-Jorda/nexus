@@ -1,0 +1,199 @@
+{
+ "socle": [
+  "^src/offline/models/",
+  "^src/widgets/(widget-colors|widget-task-handler|widget-timings)",
+  "^src/(i18n|features)/",
+  "^src/lib/display\\.ts",
+  "^src/store/locale\\.store",
+  "^src/lib/pick-photo\\.ts",
+  "^src/(theme|data/ciqual_none)/",
+  "^src/components/ui/",
+  "^src/offline/(database|schema|migrations|local-sync|sync-executor|network-monitor|reachability|id|restore|local-tables|can-reach-pc|profile-store|name-key)\\.ts",
+  "^src/api/(client|auth\\.api|user\\.api|sync\\.api)\\.ts",
+  "^src/lib/(query-client|format|secure-store|user-name|route|appearance-prefs|space-prefs|week|search-words|reminder-prefs)\\.ts",
+  "^src/store/(auth|ui|sync|appearance|space|reminder-prefs)\\.store\\.ts",
+  "^app/_layout\\.tsx",
+  "^app/\\(auth\\)/",
+  "^app/\\(tabs\\)/_layout\\.tsx",
+  "^app/\\+native-intent",
+  "^app/settings/",
+  "^src/components/settings/",
+  "^app/profile\\.tsx",
+  "^src/hooks/(useUser|useSubTab|useRefreshLocalOnSync|useWeekSwipe)\\.ts",
+  "^src/notifications/(reminders|ReminderSync|reminder-schedule)\\.",
+  "^app/\\(tabs\\)/menu\\.tsx"
+ ],
+ "ia": [
+  "^src/ai/(ai-json|ai-route|gemini-direct)\\.ts",
+  "^src/api/ai\\.api\\.ts"
+ ],
+ "repas": [
+  "^src/components/nutrition/",
+  "^app/nutrition/",
+  "^src/nutrition/",
+  "^src/lib/(nutrition|nutrition-summary|ciqual-local|open-food-facts|meal-tray)\\.ts",
+  "^src/offline/(meals-repo|recipes-repo)\\.ts",
+  "^src/offline/models/(MealEntry|FavoriteFood|Recipe|RecipeDraft)Model",
+  "^src/hooks/(useNutrition|useFavoriteFoods|useRecipes)\\.ts",
+  "^src/api/nutrition\\.api",
+  "^src/widgets/nutrition-widget/",
+  "^src/data/"
+ ],
+ "poids": [
+  "^src/lib/(weight-goals|weight-plan-ai|weight-weeks|poids-layout)\\.ts",
+  "^src/offline/(weight-repo|weight-review|photo-repo)\\.ts",
+  "^src/offline/models/(WeightLog|WeightPhoto)Model",
+  "^src/hooks/useWeight\\.ts",
+  "^src/health/",
+  "^app/health/photos",
+  "^src/components/health/(Weight|Body|Poids|Photo)"
+ ],
+ "energie": [
+  "^src/energie/",
+  "^src/lib/energy-days\\.ts",
+  "^src/lib/(health-connect|energy-forecast|watch-app)\\.ts",
+  "^src/offline/(health-sync|energy-repo|energy-rating-repo)\\.ts",
+  "^src/offline/models/(DailyActivity|WatchSession|EnergyRating)Model",
+  "^src/hooks/useWatchSync",
+  "^src/api/energy\\.api",
+  "^app/health/activity",
+  "^src/components/health/",
+  "^app/\\(tabs\\)/sante\\.tsx"
+ ],
+ "sport": [
+  "^src/components/(workouts|sport|outings)/",
+  "^app/(workouts|exercises|form-check|outings)/",
+  "^app/training-profile",
+  "^src/training/",
+  "^src/lib/(exercise-insights|exercise-types|load-overview|muscle-week|muscles|program-week|progression|rest-sound|saved-supersets|session-progress|set-fields|set-variants|sport-insights|training-format|training-prefs|training-profile|outings)\\.ts",
+  "^src/offline/(training-repo|training-hydration|training-sync-plan|training-tables)\\.ts",
+  "^src/offline/models/(Exercise|WorkoutExercise|WorkoutLog|WorkoutSet|training-json)",
+  "^src/hooks/(useTraining|useOutings|usePlannedSessions|useSavedSupersets)\\.ts",
+  "^src/api/training\\.api",
+  "^src/store/(rest-timer|session-measure)",
+  "^src/notifications/rest-notification",
+  "^app/\\(tabs\\)/sport\\.tsx"
+ ],
+ "notes": [
+  "^src/notes/",
+  "^src/components/(esprit|capture)/",
+  "^app/notes/",
+  "^app/\\(tabs\\)/esprit\\.tsx",
+  "^src/lib/(five-genres|genre-colors|filing|checklist|voice-note|search-snippet)\\.ts",
+  "^src/offline/notes-repo",
+  "^src/offline/models/(Note|NoteGenre|Mention)Model",
+  "^src/hooks/(useNotes|useNoteGenres)\\.ts",
+  "^src/api/(notes|note-genres|notes-ai)\\.api",
+  "^src/ai/(classify-here|sort-here)\\.ts",
+  "^app/cards/",
+  "^src/offline/models/CardModel"
+ ],
+ "reves": [
+  "^src/components/dreams/",
+  "^app/dreams/",
+  "^src/hooks/useDreams",
+  "^src/api/dreams\\.api",
+  "^src/offline/models/DreamModel"
+ ],
+ "journal": [
+  "^app/journal/",
+  "^src/lib/journal-format",
+  "^src/offline/journal-repo",
+  "^src/offline/models/JournalEntryModel",
+  "^src/api/journal\\.api",
+  "^src/ai/journal-here"
+ ],
+ "memoire": [
+  "^src/memoire/",
+  "^src/components/(memoire|people)/",
+  "^app/(memoire|people/|places/)",
+  "^src/lib/memoire\\.ts",
+  "^src/offline/(memoire-repo|people-repo)\\.ts",
+  "^src/offline/models/(Task|Person|Place|Fact)Model",
+  "^src/hooks/(useMemoire|usePeople|useBirthdayImport)\\.ts",
+  "^src/api/memoire\\.api",
+  "^src/lib/contact-birthdays"
+ ],
+ "calendrier": [
+  "^src/components/calendar/",
+  "^src/calendrier/",
+  "^app/calendar/",
+  "^src/lib/(calendar|calendar-view|zodiac)\\.ts",
+  "^src/offline/(calendar-repo|events-repo)\\.ts",
+  "^src/offline/models/(Event|EventCategory|EventCompletion)Model",
+  "^src/hooks/useEvents",
+  "^src/widgets/(calendar-widget|upcoming-widget)/",
+  "^app/widget-new-event"
+ ],
+ "cap": [
+  "^src/components/(cap|examen)/",
+  "^app/(battle|examen|socle/|vent|vide)",
+  "^app/applications/",
+  "^app/\\(tabs\\)/voies\\.tsx",
+  "^src/voies/",
+  "^src/lib/(battle|applications|milestone-news|project-ai|void-day)\\.ts",
+  "^src/offline/voies-repo",
+  "^src/offline/models/(Battle|ExamenLog|JobApplication|JobInterview|PracticeLearning|PruneKeep|Retreat)Model",
+  "^src/hooks/useVoies",
+  "^src/api/voies\\.api"
+ ],
+ "habitudes": [
+  "^src/components/habits/",
+  "^app/habits/",
+  "^src/offline/habits-repo",
+  "^src/offline/models/Habit",
+  "^src/hooks/useHabits"
+ ],
+ "savoir": [
+  "^src/components/learning/",
+  "^app/learning/",
+  "^app/revision/",
+  "^app/\\(tabs\\)/savoir\\.tsx",
+  "^src/learning/",
+  "^src/lib/(lesson-shape|lesson-store|flash-question)\\.ts",
+  "^src/offline/learning-repo",
+  "^src/offline/models/LessonReadModel",
+  "^src/hooks/useLearning",
+  "^src/api/learning\\.api",
+  "^src/ai/ask-from-lessons"
+ ],
+ "assistant": [
+  "^app/(assistant|chat|search)\\.tsx",
+  "^src/lib/assistant\\.ts",
+  "^src/assistant/",
+  "^src/hooks/(useChat|useSearch)\\.ts",
+  "^src/api/(chat|search)\\.api",
+  "^src/ai/chat-here"
+ ],
+ "coach": [
+  "^src/components/coach/",
+  "^app/coach\\.tsx",
+  "^src/offline/coach-repo",
+  "^src/ai/(coach-here|coach-alerts-here)",
+  "^src/notifications/coach-background"
+ ],
+ "accueil": [
+  "^src/components/accueil/",
+  "^app/\\(tabs\\)/index\\.tsx",
+  "^src/lib/(accueil|accueil-layout)\\.ts",
+  "^src/store/accueil\\.store"
+ ],
+ "dictee": [
+  "^src/components/dictation/",
+  "^app/(dictate|widget-capture)\\.tsx",
+  "^src/lib/(local-dictation|dictionary|dictionary-text|answer-dictation|audio-file|speak)\\.ts",
+  "^src/widgets/capture-widget/"
+ ],
+ "fichiers": [
+  "^app/files\\.tsx",
+  "^src/api/files\\.api",
+  "^src/components/share/",
+  "^src/lib/file-copies\\.ts"
+ ],
+ "graphe": [
+  "^src/components/graph/",
+  "^app/graph/",
+  "^src/hooks/useGraph",
+  "^src/api/graph\\.api"
+ ]
+}

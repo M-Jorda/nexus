@@ -1,0 +1,29 @@
+{
+  "name": "nexus",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm -r --parallel dev",
+    "lint": "eslint . && node apps/mobile/scripts/check-ui-rules.mjs",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8",
+    "@typescript-eslint/parser": "^8",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "^5"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "react-native-android-widget": "patches/react-native-android-widget.patch"
+    }
+  }
+}

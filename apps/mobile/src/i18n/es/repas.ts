@@ -1,0 +1,266 @@
+import type { Strings } from '../fr';
+
+// « al desayuno », « a la comida » (desayuno is the only masculine meal).
+const es = {
+  toMeal: (meal: string): string => (meal === 'Desayuno' ? 'al desayuno' : `a la ${meal.toLowerCase()}`),
+};
+
+export const repas: Strings['repas'] = {
+  meals: { breakfast: 'Desayuno', lunch: 'Comida', dinner: 'Cena', snack: 'Merienda' },
+  toMeal: es.toMeal,
+  proteinLow: (perKg: string): string => `Proteínas bajas: ${perKg} g/kg (referencia 1,2 a 2,5).`,
+  proteinHigh: (perKg: string): string => `Proteínas muy altas: ${perKg} g/kg (referencia 1,2 a 2,5).`,
+  fatLow: 'Grasas por debajo del 20 % de las calorías: algo bajo.',
+  recipe: {
+    title: 'Receta',
+    nameRequired: 'Nombre obligatorio.',
+    portionsInvalid: 'Número de porciones entero, de 1 a 100.',
+    noIngredient: 'Añade al menos un ingrediente.',
+    gramsInvalid: 'Gramos: de 1 a 20 000 por ingrediente.',
+    saveFailed: 'No se pudo guardar. Vuelve a intentarlo.',
+    deleteFailed: 'No se pudo eliminar.',
+    deleteAsk: '¿Eliminar la receta?',
+    discardAsk: '¿Descartar este borrador?',
+    discard: 'Descartar',
+    loading: 'Cargando…',
+    draftMissing: 'Borrador no encontrado: puede que ya se haya procesado.',
+    recipeMissing: 'Receta no encontrada: puede que se haya eliminado.',
+    titleDraft: 'Receta dictada',
+    titleEdit: 'Editar la receta',
+    titleNew: 'Nueva receta',
+    name: 'NOMBRE',
+    portions: 'NÚMERO DE PORCIONES',
+    ingredients: 'INGREDIENTES',
+    gramsOf: (name: string): string => `Gramos de ${name}`,
+    remove: (name: string): string => `Quitar ${name}`,
+    toComplete: 'Por completar',
+    toCompleteHint: 'No encontrados en la tabla de alimentos: añádelos con «+ Ingrediente» o quítalos.',
+    removeUnmatched: (name: string): string => `Quitar ${name} de la lista por completar`,
+    addIngredient: '+ Ingrediente',
+    perPortion: (kcal: number): string => `Por porción: ${kcal} kcal`,
+    total: 'total',
+    discardDraft: 'Descartar el borrador',
+    deleteRecipe: 'Eliminar la receta',
+  },
+  targets: {
+    impossible: 'Valores imposibles.',
+    bmrRange: 'Metabolismo entre 800 y 5000 kcal, déficit entre −1500 y 1500 kcal.',
+    floor: 'NEXUS no propone objetivos por debajo de 1.200 kcal al día: por debajo hace falta un seguimiento médico.',
+    belowResting: (resting: string): string =>
+      `Está por debajo de tu metabolismo basal (${resting} kcal): comer tan poco cansa y hace perder músculo. Un déficit pequeño funciona mejor a la larga.`,
+    title: 'Objetivos',
+    bmrRefused: 'El PC rechazó el metabolismo o el déficit.',
+    targetsRefused: 'El PC rechazó los nuevos objetivos: se restablecen los anteriores.',
+    sheetTitle: 'Objetivos del día',
+    bmr: 'METABOLISMO (kcal)',
+    bmrLabel: 'Metabolismo basal',
+    deficit: 'DÉFICIT (kcal/día)',
+    deficitLabel: 'Déficit diario',
+    formula: (bmr: string, deficit: string): string =>
+      `Calorías = ${bmr} − ${deficit}; se suma la actividad del día. Por encima del objetivo, naranja; por encima del metabolismo + actividad, rojo.`,
+    formulaEmpty: 'Tu metabolismo basal real (vacío: el que estima NEXUS) y el déficit que quieres.',
+    stepDeficit: (step: string, kcal: string): string => `Usar el déficit de mi etapa (${step}): ${kcal} kcal/día`,
+    macrosMake: (macroKcal: string, goal: string, diff: string): string =>
+      `Tus macros suman ${macroKcal} kcal para ${goal} previstas (${diff} %)`,
+    atwater: 'Proteínas y carbohidratos 4 kcal/g, grasas 9 kcal/g.',
+    balanceCarbs: (grams: number): string => `Ajustar los carbohidratos a ${grams} g para que todo cuadre`,
+    suggest: (kcal: number, lean: boolean): string =>
+      `Usar mi metabolismo basal (${kcal} kcal/día, se suma la actividad del día; proteínas ${lean ? '2,2 g/kg de masa magra' : '1,8 g/kg'})`,
+  },
+  photo: {
+    confidence: { high: 'seguro', medium: 'probable', low: 'por verificar' },
+    pickTitle: 'Foto del plato',
+    failed: 'La estimación falló. Vuelve a intentarlo.',
+    dish: 'Plato',
+    intro:
+      'Un plato que no has cocinado tú: la IA estima sus calorías y macros. Ajustas antes de guardar; la comida queda marcada como «estimada».',
+    change: 'Cambiar la foto',
+    take: 'Hacer o elegir una foto',
+    namePlaceholder: 'Nombre del plato (si lo sabes)',
+    compositionPlaceholder: 'Composición según la carta (opcional)',
+    examining: 'La IA está mirando el plato…',
+    estimate: 'Estimar',
+    estimatedBy: (by: string): string => `Estimado por ${by}`,
+    save: 'Guardar la comida',
+    again: 'Volver a estimar',
+    nothingFound: 'La IA no reconoció ningún alimento. Prueba otra foto o añade el nombre del plato.',
+  },
+  widget: {
+    over: 'kcal por encima',
+    left: 'restantes',
+    eaten: (kcal: string): string => `Comido ${kcal} kcal`,
+    proteinShort: 'Prot.',
+    carbsShort: 'Carb.',
+    fatShort: 'Gras.',
+    setGoals: 'Define tus objetivos en NEXUS',
+    steps: 'pasos',
+    stepsGoalDone: 'objetivo cumplido',
+    stepsLeft: (steps: string): string => `faltan ${steps}`,
+    stepsGoal: (steps: string): string => `objetivo ${steps}`,
+  },
+  picker: {
+    cameraDenied: 'Permite la cámara para escanear un código de barras.',
+    barcodeMissing: 'Código de barras no encontrado: busca el alimento por su nombre.',
+    searchOffline: 'Búsqueda imposible (¿sin internet?).',
+    gramsInRecipe: 'GRAMOS EN LA RECETA',
+    grams: 'Gramos',
+    gramsInvalid: 'Gramos imposibles.',
+    back: 'Atrás',
+    add: 'Añadir',
+    title: 'Añadir un ingrediente',
+    searchFood: 'Buscar un alimento',
+    searchPlaceholder: 'Buscar un alimento…',
+    searching: 'Buscando…',
+    stopScan: 'Detener el escaneo',
+    scan: 'Escanear un código de barras',
+    searchFailed: 'Búsqueda imposible. Vuelve a intentarlo.',
+  },
+  week: {
+    previous: 'Semana anterior',
+    next: 'Semana siguiente',
+    current: 'Esta semana',
+    dayLabel: (day: string, kcal: string | null, limit: string | null, over: boolean): string =>
+      `${day}, ${kcal !== null ? `${kcal} kilocalorías` : 'nada registrado'}${limit !== null ? `, objetivo ${limit}` : ''}${over ? ', por encima' : ''}`,
+    empty: 'Nada registrado esta semana.',
+    summary: (total: string, allowed: string | null, average: string, overDays: number): string =>
+      `${total} kcal${allowed !== null ? ` de ${allowed} permitidas` : ''} · media ${average}/día${
+        overDays > 0 ? ` · ${overDays} día${overDays > 1 ? 's' : ''} por encima` : ''
+      }`,
+  },
+  search: {
+    quickAdd: (name: string): string => `Añadir ${name} enseguida`,
+    plusHint: (toMeal: string): string =>
+      `Tocar un alimento: se añade ${toMeal} y vuelves. ＋: se añade y eliges más (misma cantidad que la última vez, si no una porción).`,
+    recentFoods: 'RECIENTES',
+    error: 'Error',
+    addFailed: 'No se pudo añadir. Vuelve a intentarlo.',
+    title: 'Buscar un ingrediente',
+    photo: 'Foto de un plato',
+    offline: 'Búsqueda imposible. Puedes introducir la nutrición a mano.',
+    manual: 'Entrada manual',
+    none: 'Sin resultados.',
+    myFoods: 'MIS ALIMENTOS',
+    myDishes: 'MIS PLATOS',
+    recipeLabel: (name: string, favorite: boolean, kcal: number): string =>
+      `${name}${favorite ? ', favorito' : ''}, ${kcal} kcal por porción`,
+    recipeHint: (toMeal: string): string => `Añade una porción ${toMeal}. Mantén pulsado para elegir la porción.`,
+    manageRecipes: 'Gestionar mis recetas →',
+    added: (count: number): string => `✓ ${count} añadido${count > 1 ? 's' : ''}`,
+  },
+  recipes: {
+    title: 'Mis recetas',
+    new: 'Nueva receta',
+    drafts: 'BORRADORES DE LA IA',
+    draftMeta: (ingredients: number, missing: number): string =>
+      `Por validar · ${ingredients} ingrediente${ingredients > 1 ? 's' : ''}${missing > 0 ? ` · ${missing} por completar` : ''}`,
+    onPc: 'Las recetas están en el PC: inicia sesión.',
+    none: 'Todavía no hay recetas.',
+    unfavorite: 'Quitar de favoritos',
+    favorite: 'Añadir a favoritos',
+  },
+  summary: {
+    fromSteps: ' (pasos)',
+    fromWorkouts: ' (sesiones)',
+    spokenOver: (left: string): string => `Exceso de ${left} kilocalorías`,
+    spokenLeft: (left: string): string => `${left} kilocalorías restantes`,
+    spokenEquation: (goal: string, food: string, exercise: string): string =>
+      `objetivo ${goal}, alimentos ${food}, ejercicio ${exercise}`,
+    spokenMacro: (label: string, eaten: string, goal: string): string => `${label} ${eaten} de ${goal} gramos`,
+    equation: (goal: string, food: string, exercise: string): string =>
+      `Objetivo ${goal} − Alimentos ${food} + Ejercicio ${exercise}`,
+    deficitEaten: (left: string, maintenance: string): string =>
+      `Déficit empezado, pero aún ${left} kcal antes de tu mantenimiento (${maintenance}).`,
+    surplus: (maintenance: string, surplus: string): string =>
+      `Por encima de tu mantenimiento (${maintenance} kcal): exceso de ${surplus} kcal.`,
+    bonus: (percent: number): string =>
+      `Objetivos de proteínas, carbohidratos y grasas +${percent} % gracias al ejercicio.`,
+    editTargets: 'Editar los objetivos',
+  },
+  scan: {
+    failed: 'La búsqueda falló. Vuelve a intentarlo.',
+    cameraNeeded: 'Se necesita acceso a la cámara para escanear un código de barras.',
+    allowCamera: 'Permitir la cámara',
+    settingsFailed: 'No se pudieron abrir los ajustes. Ábrelos a mano desde la pantalla de inicio.',
+    openSettings: 'Abrir los ajustes',
+    aim: 'Apunta a un código de barras…',
+    scan: 'Escanear',
+    notFound: 'No encontrado. ¿Introducirlo a mano?',
+    searchInstead: 'Buscar en su lugar',
+  },
+  recent: {
+    yesterday: 'de ayer',
+    ofDay: (day: string): string => `del ${day.toLowerCase()}`,
+    title: 'REPETIR',
+    addTo: (meal: string): string => `Añadir ${es.toMeal(meal)}`,
+    wholeMeal: (meal: string, day: string): string =>
+      `${meal === 'Desayuno' ? 'Todo el' : 'Toda la'} ${meal.toLowerCase()} ${day}`,
+  },
+  portion: {
+    size: (kind: 'small' | 'medium' | 'large', feminine: boolean): string =>
+      ({ small: feminine ? 'pequeña' : 'pequeño', medium: feminine ? 'mediana' : 'mediano', large: 'grande' })[kind],
+    serving: 'porción',
+    grams: 'Gramos',
+    count: 'Cuántos',
+    less: 'Uno menos',
+    more: 'Uno más',
+    usual: 'Pesos habituales, aproximados: no hace falta pesar.',
+    chip: (label: string, grams: string): string => `${label} · ${grams} g`,
+  },
+  portions: {
+    label: 'PORCIONES',
+    count: 'Número de porciones',
+    invalid: 'Porciones imposibles.',
+    adding: 'Añadiendo…',
+    addTo: (meal: string): string => `Añadir ${es.toMeal(meal)}`,
+  },
+  completeness: {
+    markIncomplete: '¿Faltan comidas ese día? Marcarlo como incompleto',
+    automatic: 'Volver al automático',
+    incomplete: (byYou: boolean): string =>
+      `Día incompleto: ${byYou ? 'lo marcaste así' : 'muy pocas calorías registradas'}. Queda fuera del balance, de la estimación y del reajuste.`,
+    wasComplete: 'Estaba completo',
+  },
+  entry: {
+    editFailed: 'La modificación falló. Comprueba tu conexión y vuelve a intentarlo.',
+    deleteAsk: '¿Eliminar esta entrada?',
+    irreversible: 'Esta acción es irreversible.',
+    deleteFailed: 'La eliminación falló. Vuelve a intentarlo.',
+    title: 'Editar la entrada',
+    deleting: 'Eliminando…',
+    favoriteFailed: 'Favorito no guardado. Vuelve a intentarlo.',
+    quantity: 'Cantidad',
+    unit: 'Unidad',
+    meal: 'Comida',
+    time: 'Hora',
+    food: 'Alimento',
+    protein: 'Proteínas (g)',
+    carbs: 'Carbohidratos (g)',
+    fat: 'Grasas (g)',
+    saveFailed: 'No se pudo guardar. Vuelve a intentarlo.',
+    manual: 'Entrada manual',
+    foodExample: 'P. ej. Pollo a la plancha',
+    generic: 'Alimento genérico · ',
+  },
+  quick: {
+    title: 'MIS RECETAS',
+    all: 'Ver todo',
+    empty: 'Crea una receta para añadirla con un solo gesto.',
+    label: (name: string, favorite: boolean, kcal: string): string =>
+      `${name}${favorite ? ', favorito' : ''}, ${kcal} kilocalorías por porción. Añadir`,
+  },
+  a11y: {
+    meal: (label: string, count: number, kcal: string): string =>
+      `${label}, ${count} alimentos, ${kcal} kilocalorías. Añadir`,
+    food: (food: string, quantity: string, kcal: string): string =>
+      `${food}, ${quantity}, ${kcal} kilocalorías. Añadir`,
+    targetLegend: 'Línea: tu objetivo + la actividad del día (sesiones, pasos).',
+  },
+  labels: {
+    expiresIn: (days: number): string =>
+      `Se borrará en ${days} d si no se usa`,
+    perPortion: (kcal: number, macros: string, portions: number): string =>
+      `Por ración: ${kcal} kcal · ${macros} (receta para ${portions})`,
+    per100: (kcal: number, macros: string): string =>
+      `Por 100 g: ${kcal} kcal · ${macros}`,
+  },
+};
