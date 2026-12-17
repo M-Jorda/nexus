@@ -134,7 +134,7 @@ Claude Sonnet 5
 - `pnpm --filter @nexus/mobile exec tsc --noEmit` — clean
 - `npx eslint` on all new/modified files — clean
 - `npx expo export:embed --platform android --dev false` (local bundle check before spending an EAS build cycle) — 1922 modules, no errors
-- EAS build `ee1b6cea-5ff5-4fba-b28c-a600c16730eb` (profile `preview`, Android) — succeeded: https://expo.dev/accounts/jorda-m/projects/mobile/builds/ee1b6cea-5ff5-4fba-b28c-a600c16730eb
+- EAS build (profile `preview`, Android) — succeeded
 - `adb logcat "*:E" ReactNativeJS:V AndroidRuntime:E` captured live during Mel's on-device test (widget add → tap → save) — zero output, no crashes/exceptions
 
 ### Completion Notes List
