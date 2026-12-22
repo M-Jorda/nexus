@@ -16,7 +16,7 @@ and I use it as the place where I learn to ship AI features that have to work ou
 
 | | |
 | --- | --- |
-| **Scope** | Solo project, June – December 2026 |
+| **Scope** | Solo project, June 2026 – present |
 | **Code** | TypeScript monorepo: Expo / React Native app, Fastify API, shared package |
 | **Data** | PostgreSQL (60 Prisma models), Redis + BullMQ, Neo4j, SQLite on the phone |
 | **AI** | Claude and Gemini, embeddings and retrieval, speech-to-text, structured output, tool-like actions |
@@ -75,6 +75,12 @@ follow. The method is in the repository, not just claimed:
 - [`.claude/agents/`](.claude/agents) — specialised agents: implementer, reviewer, sync-layer checker, security auditor…
 - [`_bmad-output/`](_bmad-output) — PRD, architecture, epics, stories and change proposals (BMAD method), including
   the decisions that were later reversed
+
+**Multi-agent workflow:** Opus reviews, Sonnet implements, Haiku builds. One session delivered 4 features with 826/827
+API tests passing at the time, for an estimated 27–53% fewer tokens than a single-agent run (simulated, not measured).
+
+**A grounding bug worth remembering:** a note written offline was dated when it reached the server, so the model
+scheduled “tomorrow” a day late. A note's relative dates now count from the day it was written.
 
 ## What is not done
 

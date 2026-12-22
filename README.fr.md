@@ -17,7 +17,7 @@ est sur Android.
 
 | | |
 | --- | --- |
-| **Cadre** | Projet solo, juin – décembre 2026 |
+| **Cadre** | Projet solo, juin 2026 – présent |
 | **Code** | Monorepo TypeScript : app Expo / React Native, API Fastify, paquet partagé |
 | **Données** | PostgreSQL (60 modèles Prisma), Redis + BullMQ, Neo4j, SQLite sur le téléphone |
 | **IA** | Claude et Gemini, embeddings et recherche, transcription, sorties structurées, actions sur les données |
@@ -48,6 +48,13 @@ Ce projet a été écrit en grande partie avec **Claude Code**. Ma part : décid
 l'architecture, écrire et trancher les spécifications, tester sur un vrai téléphone et fixer les règles des agents. La
 méthode est visible : [`CLAUDE.md`](CLAUDE.md), [`.claude/agents/`](.claude/agents) et
 [`_bmad-output/`](_bmad-output) (PRD, architecture, epics, stories, y compris les décisions abandonnées).
+
+**Workflow multi-agents :** Opus relit, Sonnet implémente, Haiku construit. Une session a livré 4 fonctionnalités avec
+826/827 tests d'API réussis à ce moment-là, pour environ 27 à 53 % de tokens en moins qu'avec un seul agent (estimation
+simulée, non mesurée).
+
+**Un bug d'ancrage à retenir :** une note écrite hors ligne était datée à son arrivée au serveur, et le modèle
+planifiait « demain » avec un jour de retard. Les dates relatives d'une note partent désormais du jour où elle a été écrite.
 
 ## Ce qui n'est pas fait
 

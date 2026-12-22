@@ -17,7 +17,7 @@ para Android.
 
 | | |
 | --- | --- |
-| **Marco** | Proyecto en solitario, junio – diciembre de 2026 |
+| **Marco** | Proyecto en solitario, junio de 2026 – actualidad |
 | **Código** | Monorepo TypeScript: app Expo / React Native, API Fastify, paquete compartido |
 | **Datos** | PostgreSQL (60 modelos Prisma), Redis + BullMQ, Neo4j, SQLite en el teléfono |
 | **IA** | Claude y Gemini, embeddings y búsqueda, transcripción, salidas estructuradas, acciones sobre los datos |
@@ -47,6 +47,13 @@ Este proyecto se escribió en gran parte con **Claude Code**. Mi parte: decidir 
 arquitectura, escribir y zanjar las especificaciones, probar en un teléfono real y fijar las reglas de los agentes. El
 método está a la vista: [`CLAUDE.md`](CLAUDE.md), [`.claude/agents/`](.claude/agents) y
 [`_bmad-output/`](_bmad-output).
+
+**Flujo multiagente:** Opus revisa, Sonnet implementa, Haiku compila. Una sesión entregó 4 funciones con 826/827
+pruebas de API superadas en ese momento, con entre un 27 y un 53 % menos de tokens que con un solo agente (estimación
+simulada, no medida).
+
+**Un fallo de anclaje que recordar:** una nota escrita sin conexión se fechaba al llegar al servidor, y el modelo
+programaba «mañana» con un día de retraso. Las fechas relativas de una nota cuentan ahora desde el día en que se escribió.
 
 ## Lo que falta
 
