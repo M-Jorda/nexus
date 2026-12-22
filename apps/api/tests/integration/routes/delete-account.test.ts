@@ -40,6 +40,12 @@ describe('deleting one’s account (integration, real Postgres)', () => {
   it('asks the password, then removes the account, its rows and its files', async () => {
     const { hashPassword } = await import('../../../src/lib/password.js')
     const { storedPath } = await import('../../../src/lib/stored-files.js')
+    // The first account is the owner and cannot be deleted: on an empty database
+    // (CI), make sure the one deleted below is not the first.
+    const owner = await app.prisma.user.create({
+      data: { email: `test-owner-${randomUUID()}@example.com`, passwordHash: 'unused' },
+    })
+    ids.push(owner.id)
     const email = `test-delete-${randomUUID()}@example.com`
     const user = await app.prisma.user.create({
       data: { email, passwordHash: await hashPassword('un mot de passe long') },
